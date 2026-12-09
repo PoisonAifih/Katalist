@@ -2,16 +2,7 @@ export function About() {
   return (
     <footer className="torn-footer relative mt-16 bg-[var(--kraft)] px-4 pb-8 pt-10 text-[var(--paper-white)] sm:px-6">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-        <nav aria-label="Footer">
-          <a
-            href="#about"
-            className="font-mono text-[0.7rem] font-medium tracking-[0.22em] text-[#f0e6d8] uppercase transition hover:text-[var(--paper-white)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--paper-white)]"
-          >
-            Tentang
-          </a>
-        </nav>
-
-        <div id="about" className="space-y-1 font-mono text-[0.68rem] leading-relaxed tracking-wide text-[#eadfce]">
+        <div className="space-y-1 font-mono text-[0.68rem] leading-relaxed tracking-wide text-[#eadfce]">
           <p>Sumber definisi: KBBI, Badan Bahasa. Proyek non-komersial.</p>
           <p>Tidak berafiliasi dengan marketplace.</p>
         </div>

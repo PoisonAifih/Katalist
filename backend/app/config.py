@@ -14,7 +14,10 @@ SEED_PATH = ROOT / "resources" / "seed_items.txt"
 CONTEXT_WORDS_PATH = ROOT / "resources" / "context_words.txt"
 CORS_ORIGINS = [
     o.strip()
-    for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+    for o in os.environ.get(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
     if o.strip()
 ]
 

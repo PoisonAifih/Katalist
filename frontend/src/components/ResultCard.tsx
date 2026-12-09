@@ -37,8 +37,10 @@ export function ResultCard({
   const tone = CARD_TONES[index % CARD_TONES.length]
   const tilt = index % 2 === 0 ? -0.4 : 0.5
 
+  const selectedTerm = result.variants[variantIndex] ?? result.word
   const activeLinks =
-    result.links[variantIndex] ??
+    result.links.find((row) => row.term === selectedTerm) ??
+    result.links.find((row) => row.term === result.word) ??
     result.links[0] ?? {
       term: result.word,
       tokopedia: '#',

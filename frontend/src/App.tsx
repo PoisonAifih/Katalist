@@ -129,7 +129,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[17rem] sm:max-w-[19rem] lg:max-w-none">
+          <div className="relative mx-auto hidden w-full max-w-[17rem] sm:block sm:max-w-[19rem] lg:max-w-none">
             <div
               className="scrap scrap-mustard torn absolute -top-3 -left-4 h-20 w-24 sm:h-24 sm:w-28"
               style={{ transform: 'rotate(-18deg)' }}
@@ -152,6 +152,12 @@ export default function App() {
               void runSearch(ex)
             }}
           />
+
+          {(ui === 'empty' || ui === 'loading') && (
+            <div className="mx-auto w-28 sm:hidden" aria-hidden={ui !== 'empty'}>
+              <PaperMascot className="h-auto w-full drop-shadow-[0_8px_14px_rgba(28,25,23,0.1)]" />
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-soft)]">
