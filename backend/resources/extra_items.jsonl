@@ -1,10 +1,12 @@
-{"id": "sealant#x1", "word": "sealant", "pos": "n", "label": null, "definition": "bahan perekat cair untuk menutup celah pipa, dinding, atau sambungan agar tidak bocor", "examples": ["sealant pipa", "sealant dinding"]}
+{"id": "sealant#x1", "word": "sealant", "pos": "n", "label": null, "definition": "bahan perekat cair untuk menutup celah pipa, fitting keran/kran, dinding, atau sambungan agar tidak bocor", "examples": ["sealant pipa", "sealant keran", "sealant dinding"]}
 {"id": "WD-40#x1", "word": "WD-40", "pos": "n", "label": null, "definition": "cairan semprot yang dipakai untuk melumasi, membersihkan karat, dan melepaskan baut yang macet", "examples": ["WD-40 engsel"]}
 {"id": "lem tembak#x1", "word": "lem tembak", "pos": "n", "label": null, "definition": "perekat padat yang dipanaskan dengan alat tembak untuk merekatkan benda", "examples": ["lem tembak kain"]}
-{"id": "selotip pipa#x1", "word": "selotip pipa", "pos": "n", "label": null, "definition": "pita perekat untuk menutup ulir sambungan pipa agar tidak bocor; seal tape", "examples": ["selotip pipa air"]}
+{"id": "selotip pipa#x1", "word": "selotip pipa", "pos": "n", "label": null, "definition": "pita perekat (seal tape) untuk menutup ulir sambungan pipa, keran/kran, dan fitting agar tidak bocor", "examples": ["selotip pipa air", "selotip keran"]}
 {"id": "silikon#x1", "word": "silikon", "pos": "n", "label": null, "definition": "bahan sealant kenyal untuk menutup celah wastafel, kamar mandi, atau kaca", "examples": ["silikon wastafel"]}
 {"id": "lakban#x1", "word": "lakban", "pos": "n", "label": null, "definition": "pita perekat kain yang dipakai untuk menambal, mengikat, atau menutup paket", "examples": ["lakban kain"]}
 {"id": "cable tie#x1", "word": "cable tie", "pos": "n", "label": null, "definition": "pengikat plastik yang dipakai untuk mengikat kabel atau pipa kecil", "examples": ["cable tie kabel"]}
 {"id": "lem pipa#x1", "word": "lem pipa", "pos": "n", "label": null, "definition": "perekat khusus untuk menyambung pipa PVC", "examples": ["lem pipa PVC"]}
 {"id": "penyedot wc#x1", "word": "penyedot wc", "pos": "n", "label": null, "definition": "alat karet bertangkai untuk menyedot sumbatan pada kloset atau saluran wastafel; plunger", "examples": ["penyedot wc kloset", "penyedot wc wastafel"]}
 {"id": "soda api#x1", "word": "soda api", "pos": "n", "label": null, "definition": "bahan kimia kaustik yang dipakai untuk melarutkan sumbatan lemak pada saluran air atau wastafel", "examples": ["soda api saluran", "soda api wastafel"]}
+{"id": "kunci pas#x1", "word": "kunci pas", "pos": "n", "label": null, "definition": "alat dari logam (bermacam-macam ukuran) untuk membuka atau mengencangkan mur dan baut", "examples": ["kunci pas 10mm"]}
+{"id": "kunci inggris#x1", "word": "kunci inggris", "pos": "n", "label": null, "definition": "kunci yang dapat disetel untuk mengepaskan kepala baut atau mur", "examples": ["kunci inggris adjustable"]}

@@ -19,6 +19,7 @@ from app.nlp.tfidf_index import load_tfidf, score_tfidf
 
 GENERIC_PREFIX_RE = re.compile(r"^(peny|peng|pem|pen|per|pe)", re.I)
 GENERIC_DEF_RE = re.compile(r"\b(alat|barang|benda)\s+untuk\b", re.I)
+PERSON_SENSE_RE = re.compile(r"\b(tukang|jagoan|orang|pekerja)\b", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -111,6 +112,20 @@ def _headword_bonus(word: str, match_terms: set[str]) -> float:
     return 0.0
 
 
+def _function_sense(sense: dict) -> bool:
+    return FUNCTION_RE.search(sense.get("definition") or "") is not None
+
+
+def _display_sense_key(sense: dict, base_score: float, seed: set[str]) -> tuple:
+    # prefer function-regex senses; demote colloquial person senses for seed words
+    definition = sense.get("definition") or ""
+    func = _function_sense(sense)
+    seed_word = sense.get("word") in seed
+    person = sense.get("label") == "cak" or bool(PERSON_SENSE_RE.search(definition))
+    eligible = func or (seed_word and not person)
+    return (1 if eligible else 0, 1 if func else 0, 0 if person else 1, base_score)
+
+
 def _embedding_scores(
     index: dict,
     normalized: str,
@@ -178,20 +193,26 @@ def search(
         scores = scores - config.GENERIC_PENALTY * index["generic_mask"].astype(np.float64)
 
     match_terms = _match_terms(normalized, expanded_terms, index["seed"]) if config.USE_HEADWORD_MATCH else set()
+    seed = index["seed"]
 
-    best: dict[str, tuple[float, int]] = {}
+    # word score may include headword bonus; matched_sense picks best eligible sense
+    best_score: dict[str, float] = {}
+    best_sense: dict[str, tuple[tuple, int]] = {}
     for i, sense in enumerate(index["senses"]):
         word = sense["word"]
-        score = float(scores[i])
-        if match_terms:
-            score += _headword_bonus(word, match_terms)
-        prev = best.get(word)
-        if prev is None or score > prev[0]:
-            best[word] = (score, i)
+        base = float(scores[i])
+        word_score = base + (_headword_bonus(word, match_terms) if match_terms else 0.0)
+        if word not in best_score or word_score > best_score[word]:
+            best_score[word] = word_score
+        display_key = _display_sense_key(sense, base, seed)
+        prev = best_sense.get(word)
+        if prev is None or display_key > prev[0]:
+            best_sense[word] = (display_key, i)
 
-    ranked = sorted(best.items(), key=lambda item: item[1][0], reverse=True)[:top_k]
+    ranked = sorted(best_score.items(), key=lambda item: item[1], reverse=True)[:top_k]
     results = []
-    for word, (score, idx) in ranked:
+    for word, score in ranked:
+        idx = best_sense[word][1]
         sense = index["senses"][idx]
         results.append(
             {

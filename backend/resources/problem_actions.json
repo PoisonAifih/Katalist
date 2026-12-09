@@ -1,27 +1,154 @@
 {
-  "bocor": ["tambal", "tutup", "rekat", "sumbat", "sambung"],
-  "rembes": ["tambal", "tutup", "rekat", "sumbat", "sambung"],
-  "tersumbat": ["sedot", "bersih", "lancar", "sumbat"],
-  "mampet": ["sedot", "bersih", "lancar", "sumbat"],
-  "kusam": ["warna", "cat", "lapis", "lindung"],
-  "pudar": ["warna", "cat", "lapis", "lindung"],
-  "lapuk": ["warna", "cat", "lapis", "lindung"],
-  "mengelupas": ["warna", "cat", "lapis", "lindung"],
-  "karat": ["karat", "bersih", "lapis", "amplas"],
-  "karatan": ["karat", "bersih", "lapis", "amplas"],
-  "longgar": ["kencang", "kunci", "ikat", "baut", "paku"],
-  "goyang": ["kencang", "kunci", "ikat", "baut", "paku"],
-  "copot": ["kencang", "kunci", "ikat", "baut", "paku"],
-  "kendur": ["kencang", "kunci", "ikat", "baut", "paku"],
-  "kendor": ["kencang", "kunci", "ikat", "baut", "paku"],
-  "patah": ["sambung", "rekat", "lem"],
-  "retak": ["sambung", "rekat", "lem"],
-  "pecah": ["sambung", "rekat", "lem"],
-  "kotor": ["bersih", "cuci", "sikat"],
-  "noda": ["bersih", "cuci", "sikat"],
-  "berjamur": ["bersih", "cuci", "sikat"],
-  "gelap": ["terang", "lampu", "cahaya"],
-  "mati lampu": ["terang", "lampu", "cahaya"],
-  "panas": ["dingin", "angin", "kipas"],
-  "gerah": ["dingin", "angin", "kipas"]
+  "bocor": [
+    "tambal",
+    "tutup",
+    "rekat",
+    "sumbat",
+    "sambung"
+  ],
+  "rembes": [
+    "tambal",
+    "tutup",
+    "rekat",
+    "sumbat",
+    "sambung"
+  ],
+  "tersumbat": [
+    "sedot",
+    "bersih",
+    "lancar",
+    "sumbat"
+  ],
+  "mampet": [
+    "sedot",
+    "bersih",
+    "lancar",
+    "sumbat"
+  ],
+  "kusam": [
+    "warna",
+    "cat",
+    "lapis",
+    "lindung"
+  ],
+  "pudar": [
+    "warna",
+    "cat",
+    "lapis",
+    "lindung"
+  ],
+  "lapuk": [
+    "warna",
+    "cat",
+    "lapis",
+    "lindung"
+  ],
+  "mengelupas": [
+    "warna",
+    "cat",
+    "lapis",
+    "lindung"
+  ],
+  "karat": [
+    "karat",
+    "bersih",
+    "lapis",
+    "amplas"
+  ],
+  "karatan": [
+    "karat",
+    "bersih",
+    "lapis",
+    "amplas"
+  ],
+  "longgar": [
+    "kencang",
+    "kunci",
+    "ikat",
+    "baut",
+    "paku",
+    "obeng"
+  ],
+  "goyang": [
+    "kencang",
+    "kunci",
+    "ikat",
+    "baut",
+    "paku",
+    "obeng"
+  ],
+  "copot": [
+    "kencang",
+    "kunci",
+    "ikat",
+    "baut",
+    "paku",
+    "obeng"
+  ],
+  "kendur": [
+    "kencang",
+    "kunci",
+    "ikat",
+    "baut",
+    "paku",
+    "obeng"
+  ],
+  "kendor": [
+    "kencang",
+    "kunci",
+    "ikat",
+    "baut",
+    "paku",
+    "obeng"
+  ],
+  "patah": [
+    "sambung",
+    "rekat",
+    "lem"
+  ],
+  "retak": [
+    "sambung",
+    "rekat",
+    "lem"
+  ],
+  "pecah": [
+    "sambung",
+    "rekat",
+    "lem"
+  ],
+  "kotor": [
+    "bersih",
+    "cuci",
+    "sikat"
+  ],
+  "noda": [
+    "bersih",
+    "cuci",
+    "sikat"
+  ],
+  "berjamur": [
+    "bersih",
+    "cuci",
+    "sikat"
+  ],
+  "gelap": [
+    "terang",
+    "lampu",
+    "cahaya"
+  ],
+  "mati lampu": [
+    "terang",
+    "lampu",
+    "cahaya"
+  ],
+  "panas": [
+    "dingin",
+    "angin",
+    "kipas"
+  ],
+  "gerah": [
+    "dingin",
+    "angin",
+    "kipas"
+  ]
 }
