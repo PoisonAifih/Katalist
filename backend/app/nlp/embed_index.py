@@ -14,7 +14,7 @@ def encode_texts(model: SentenceTransformer, texts: list[str], batch_size: int =
     vectors = model.encode(
         texts,
         batch_size=batch_size,
-        show_progress_bar=True,
+        show_progress_bar=len(texts) > 8,
         convert_to_numpy=True,
         normalize_embeddings=True,
     )

@@ -9,11 +9,21 @@ SLANG_PATH = ROOT / "resources" / "slang.json"
 PROBLEM_ACTIONS_PATH = ROOT / "resources" / "problem_actions.json"
 SEED_PATH = ROOT / "resources" / "seed_items.txt"
 
-ALPHA = 0.4
-BETA = 0.6
+ALPHA = 0.6
+BETA = 0.4
 FUNCTION_BOOST = 0.05
 TEK_BOOST = 0.03
-SEED_BOOST = 0.05
-LOW_CONF = 0.3
+SEED_BOOST = 0.08
+LOW_CONF = 0.55
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 TOP_K = 5
+
+# M3 ablations (kept after DEV measurement)
+USE_HEADWORD_MATCH = True
+HEADWORD_MATCH_BONUS = 0.25
+USE_GENERIC_PENALTY = True
+GENERIC_PENALTY = 0.05
+GENERIC_DEF_MAX_TOKENS = 6
+USE_QUERY_WEIGHTING = False
+W_EXP = 0.65
+TFIDF_EXPAND_REPEAT = 2

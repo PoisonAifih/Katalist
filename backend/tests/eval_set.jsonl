@@ -1,0 +1,55 @@
+{"query": "keran bocor", "answers": ["sealant", "selotip pipa", "gasket", "stopkeran", "silikon", "lem"], "split": "dev"}
+{"query": "pagar kayu kusam", "answers": ["cat", "pelitur", "pernis", "vernis", "kuas"], "split": "dev"}
+{"query": "wastafel mampet", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "sumbat", "penyumbat"], "split": "dev"}
+{"query": "pipa wastafel netes terus", "answers": ["selotip pipa", "sealant", "lem pipa", "silikon", "lem"], "split": "dev"}
+{"query": "baut kendor", "answers": ["obeng", "kunci", "baut", "sekrup", "tang"], "split": "dev"}
+{"query": "dinding berjamur", "answers": ["karbol", "kaporit", "pemutih", "labur", "sikat", "sabun"], "split": "dev"}
+{"query": "kamar gelap", "answers": ["lampu", "senter", "bohlam"], "split": "dev"}
+{"query": "mau ngamplas kayu", "answers": ["ampelas", "serut", "ketam"], "split": "dev"}
+{"query": "my sink is clogged", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "sumbat"], "split": "dev"}
+{"query": "faucet is leaking", "answers": ["sealant", "gasket", "selotip pipa", "silikon", "stopkeran"], "split": "dev"}
+{"query": "rusty bolt stuck", "answers": ["WD-40", "pelumas", "ampelas"], "split": "dev"}
+{"query": "room is too hot", "answers": ["kipas", "pendingin"], "split": "dev"}
+{"query": "wood fence looks faded", "answers": ["cat", "pelitur", "pernis", "vernis"], "split": "dev"}
+{"query": "keran air rembes terus", "answers": ["sealant", "gasket", "selotip pipa", "silikon", "stopkeran"], "split": "dev"}
+{"query": "pipa PVC bocor di sambungan", "answers": ["lem pipa", "selotip pipa", "sealant", "lem"], "split": "dev"}
+{"query": "atap bocor pas hujan", "answers": ["sealant", "aspal", "lem", "lakban"], "split": "dev"}
+{"query": "kloset mampet banget", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "sumbat"], "split": "dev"}
+{"query": "saluran wastafel tersumbat", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "penyumbat"], "split": "dev"}
+{"query": "mau warnain pagar kayu biar ga lapuk", "answers": ["cat", "pelitur", "pernis", "vernis", "kuas"], "split": "dev"}
+{"query": "meja kayu udah pudar warnanya", "answers": ["pelitur", "pernis", "vernis", "cat"], "split": "dev"}
+{"query": "cat tembok mengelupas", "answers": ["cat", "plamir", "dempul", "kuas", "ampelas"], "split": "dev"}
+{"query": "besi pagar berkarat", "answers": ["WD-40", "ampelas", "cat", "meni", "pelumas"], "split": "dev"}
+{"query": "baut karatan susah dibuka", "answers": ["WD-40", "pelumas", "kunci", "obeng"], "split": "dev"}
+{"query": "engsel pintu berkarat", "answers": ["WD-40", "pelumas", "ampelas"], "split": "dev"}
+{"query": "sekrup goyang di dinding", "answers": ["sekrup", "paku", "obeng", "dempul"], "split": "dev"}
+{"query": "mur baut longgar", "answers": ["kunci", "obeng", "baut", "mur"], "split": "dev"}
+{"query": "kaki meja goyang", "answers": ["paku", "sekrup", "lem", "obeng", "baut"], "split": "dev"}
+{"query": "gagang pintu copot", "answers": ["obeng", "sekrup", "baut", "kunci"], "split": "dev"}
+{"query": "kayu pagar patah", "answers": ["lem", "paku", "sekrup", "dempul"], "split": "dev"}
+{"query": "kaca retak mau ditambal", "answers": ["sealant", "silikon", "lem"], "split": "dev"}
+{"query": "vas bunga pecah", "answers": ["lem", "lem tembak"], "split": "dev"}
+{"query": "lantai kotor berdebu", "answers": ["sapu", "pel", "sabun", "detergen"], "split": "dev"}
+{"query": "noda minyak di dinding", "answers": ["sabun", "detergen", "sikat", "karbol"], "split": "dev"}
+{"query": "kamar mandi berjamur di sudut", "answers": ["karbol", "pemutih", "kaporit", "sikat", "sabun"], "split": "dev"}
+{"query": "ruangan gelap ga ada lampu", "answers": ["lampu", "bohlam", "senter"], "split": "dev"}
+{"query": "lampu mati diganti apa", "answers": ["bohlam", "lampu"], "split": "dev"}
+{"query": "kamar gerah banget siang hari", "answers": ["kipas", "pendingin"], "split": "dev"}
+{"query": "buat ngencangin sekrup", "answers": ["obeng", "kunci", "sekrup"], "split": "dev"}
+{"query": "alat buat motong kayu", "answers": ["gergaji", "pahat", "parang"], "split": "dev"}
+{"query": "mau nempelin kayu pake apa", "answers": ["lem", "paku", "sekrup", "lem tembak"], "split": "dev"}
+{"query": "butuh alat nutupin lubang kayu", "answers": ["dempul", "plamir", "lem"], "split": "dev"}
+{"query": "cara bersihin karat di besi", "answers": ["WD-40", "ampelas", "pelumas"], "split": "test"}
+{"query": "pipa air rembes di bawah wastafel", "answers": ["selotip pipa", "sealant", "lem pipa", "silikon"], "split": "test"}
+{"query": "toilet mampet ga bisa flush", "answers": ["penyedot wc", "soda api", "penyedot", "pompa"], "split": "test"}
+{"query": "pagar besi kusam berkarat", "answers": ["cat", "ampelas", "WD-40", "meni", "kuas"], "split": "test"}
+{"query": "baut longgar di kursi kayu", "answers": ["obeng", "kunci", "baut", "sekrup"], "split": "test"}
+{"query": "dinding retak mau ditambal", "answers": ["dempul", "plamir", "semen", "spesi"], "split": "test"}
+{"query": "lantai basah berjamur", "answers": ["karbol", "pemutih", "kaporit", "sapu", "pel"], "split": "test"}
+{"query": "rumah gelap pas malam", "answers": ["lampu", "senter", "bohlam"], "split": "test"}
+{"query": "ruangan panas ga ada angin", "answers": ["kipas", "pendingin"], "split": "test"}
+{"query": "alat buat ngebor tembok", "answers": ["bor", "pahat"], "split": "test"}
+{"query": "mau ikat kabel biar rapi", "answers": ["cable tie", "klem", "tali"], "split": "test"}
+{"query": "lem buat pipa PVC", "answers": ["lem pipa", "lem"], "split": "test"}
+{"query": "the wooden table looks dull", "answers": ["pelitur", "pernis", "vernis", "cat"], "split": "test"}
+{"query": "clogged bathroom drain", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "sumbat"], "split": "test"}

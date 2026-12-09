@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -15,6 +16,9 @@ from app.nlp.expand import expand
 from app.nlp.normalize import normalize
 from app.nlp.stem import stem_text
 from app.nlp.tfidf_index import load_tfidf, score_tfidf
+
+GENERIC_PREFIX_RE = re.compile(r"^(peny|peng|pem|pen|per|pe)", re.I)
+GENERIC_DEF_RE = re.compile(r"\b(alat|barang|benda)\s+untuk\b", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -53,15 +57,26 @@ def load_index():
     model = load_model()
     seed = load_seed_words()
     boosts = np.zeros(len(senses), dtype=np.float32)
+    generic_mask = np.zeros(len(senses), dtype=bool)
     for i, sense in enumerate(senses):
         boost = 0.0
-        if FUNCTION_RE.search(sense.get("definition") or ""):
+        definition = sense.get("definition") or ""
+        if FUNCTION_RE.search(definition):
             boost += config.FUNCTION_BOOST
         if sense.get("label") == "Tek":
             boost += config.TEK_BOOST
         if sense.get("word") in seed:
             boost += config.SEED_BOOST
         boosts[i] = boost
+        word = sense.get("word") or ""
+        first = word.split()[0] if word else ""
+        toks = definition.split()
+        if (
+            GENERIC_PREFIX_RE.match(first)
+            and len(toks) <= config.GENERIC_DEF_MAX_TOKENS
+            and GENERIC_DEF_RE.search(definition)
+        ):
+            generic_mask[i] = True
     return {
         "senses": senses,
         "vectorizer": vectorizer,
@@ -69,7 +84,60 @@ def load_index():
         "embeddings": embeddings,
         "model": model,
         "boosts": boosts,
+        "generic_mask": generic_mask,
+        "seed": seed,
     }
+
+
+def clear_index_cache() -> None:
+    load_index.cache_clear()
+    load_seed_words.cache_clear()
+
+
+def _match_terms(normalized: str, expanded_terms: list[str], seed: set[str]) -> set[str]:
+    # expanded item terms always count; query seed tokens only when no problem-expansion
+    # (avoids boosting object nouns like wastafel/keran on problem queries)
+    if expanded_terms:
+        return set(expanded_terms)
+    return {tok for tok in normalized.split() if tok in seed}
+
+
+def _headword_bonus(word: str, match_terms: set[str]) -> float:
+    if not match_terms:
+        return 0.0
+    first = word.split()[0] if word else ""
+    if word in match_terms or first in match_terms:
+        return config.HEADWORD_MATCH_BONUS
+    return 0.0
+
+
+def _embedding_scores(
+    index: dict,
+    normalized: str,
+    query_text: str,
+    expanded_terms: list[str],
+) -> np.ndarray:
+    model = index["model"]
+    embeddings = index["embeddings"]
+    if not config.USE_QUERY_WEIGHTING or not expanded_terms:
+        query_vec = encode_texts(model, [query_text], batch_size=1)[0]
+        return score_embeddings(query_vec, embeddings)
+    action_text = " ".join(expanded_terms)
+    vecs = encode_texts(model, [normalized, action_text], batch_size=2)
+    w = config.W_EXP
+    query_vec = (1.0 - w) * vecs[0] + w * vecs[1]
+    norm = np.linalg.norm(query_vec)
+    if norm > 0:
+        query_vec = query_vec / norm
+    return score_embeddings(query_vec.astype(np.float32), embeddings)
+
+
+def _tfidf_query_text(query_text: str, expanded_terms: list[str]) -> str:
+    if not config.USE_QUERY_WEIGHTING or not expanded_terms:
+        return stem_text(query_text)
+    # weight expanded terms higher by repeating them
+    extra = " ".join(expanded_terms * max(1, config.TFIDF_EXPAND_REPEAT))
+    return stem_text(f"{query_text} {extra}")
 
 
 def search(
@@ -90,13 +158,12 @@ def search(
     n = len(index["senses"])
     scores = np.zeros(n, dtype=np.float64)
     if method in {"tfidf", "hybrid"}:
-        stemmed = stem_text(query_text)
+        stemmed = _tfidf_query_text(query_text, expanded_terms)
         s_tfidf = score_tfidf(stemmed, index["vectorizer"], index["tfidf_matrix"])
     else:
         s_tfidf = np.zeros(n, dtype=np.float64)
     if method in {"embedding", "hybrid"}:
-        query_vec = encode_texts(index["model"], [query_text], batch_size=1)[0]
-        s_emb = score_embeddings(query_vec, index["embeddings"])
+        s_emb = _embedding_scores(index, normalized, query_text, expanded_terms)
     else:
         s_emb = np.zeros(n, dtype=np.float64)
 
@@ -107,10 +174,17 @@ def search(
     else:
         scores = config.ALPHA * s_tfidf + config.BETA * s_emb + index["boosts"]
 
+    if config.USE_GENERIC_PENALTY:
+        scores = scores - config.GENERIC_PENALTY * index["generic_mask"].astype(np.float64)
+
+    match_terms = _match_terms(normalized, expanded_terms, index["seed"]) if config.USE_HEADWORD_MATCH else set()
+
     best: dict[str, tuple[float, int]] = {}
     for i, sense in enumerate(index["senses"]):
         word = sense["word"]
         score = float(scores[i])
+        if match_terms:
+            score += _headword_bonus(word, match_terms)
         prev = best.get(word)
         if prev is None or score > prev[0]:
             best[word] = (score, i)
