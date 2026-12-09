@@ -18,6 +18,8 @@ make dev           # API :8000 + frontend :5173; Ctrl-C stops both
 
 Open http://127.0.0.1:5173
 
+`make data` downloads the embedding model once; `make api`/`make dev` then run with `HF_HUB_OFFLINE=1`, so nothing is fetched at runtime.
+
 Other targets: `make api`, `make web`, `make test`, `make eval`
 
 ## Architecture
@@ -64,7 +66,7 @@ From `backend/reports/eval.md` (55 queries; 41 dev / 14 test):
 | hybrid | off | 14 | 0.143 | 0.429 | 0.262 |
 | hybrid | on | 14 | 0.643 | 0.857 | 0.732 |
 
-**Interpretation:** Query expansion does most of the work — hybrid without expand stays weak (dev Top-5 0.439), while TF-IDF with expand already reaches 0.878 Top-5 on dev. Embeddings alone add little; hybrid helps mainly when combined with expand. The labeled set is small (~55), so treat absolute numbers as directional, not production-grade.
+**Interpretation:** Query expansion does most of the work — hybrid without expand stays weak (dev Top-5 0.439), while TF-IDF with expand already reaches 0.878 Top-5 on dev. Embeddings alone add little; hybrid helps mainly when combined with expand. The labeled set is small (~55), so treat absolute numbers as directional, not production-grade. Note also that the problem → item map in `resources/problem_actions.json` is hand-written domain knowledge, and the test queries cover the same problem categories (bocor, mampet, kusam, …), so the test score reflects that knowledge base as much as the retrieval model; queries about problems outside the map fall back to definition matching alone.
 
 ## Deviations from PLAN.md
 
@@ -100,8 +102,11 @@ cariin/
 
 ## Screenshots
 
-- Desktop: `docs/screenshots/desktop.png`
-- Mobile: `docs/screenshots/mobile.png`
+Query *keran bocor* against the real API:
+
+| Desktop | Mobile |
+|---|---|
+| <img src="docs/screenshots/desktop.png" width="560"> | <img src="docs/screenshots/mobile.png" width="260"> |
 
 ## Credits
 

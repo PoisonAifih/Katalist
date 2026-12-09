@@ -17,13 +17,13 @@ test:
 	cd frontend && npm run build
 
 api:
-	cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+	cd backend && HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 web:
 	cd frontend && npm run dev -- --host 127.0.0.1 --port 5173
 
 dev:
 	@trap 'kill 0' INT TERM EXIT; \
-	(cd backend && uv run uvicorn app.main:app --host 127.0.0.1 --port 8000) & \
+	(cd backend && HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000) & \
 	(cd frontend && npm run dev -- --host 127.0.0.1 --port 5173) & \
 	wait
