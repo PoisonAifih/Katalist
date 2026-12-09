@@ -1,13 +1,22 @@
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SENSES_PATH = ROOT / "data" / "processed" / "senses.jsonl"
 ALIASES_PATH = ROOT / "data" / "processed" / "aliases.json"
+COMPOUNDS_PATH = ROOT / "data" / "processed" / "compounds.json"
 RAW_PATH = ROOT / "data" / "raw" / "kbbi.jsonl"
 INDEX_DIR = ROOT / "data" / "index"
+DB_PATH = ROOT / "data" / "cariin.db"
 SLANG_PATH = ROOT / "resources" / "slang.json"
 PROBLEM_ACTIONS_PATH = ROOT / "resources" / "problem_actions.json"
 SEED_PATH = ROOT / "resources" / "seed_items.txt"
+CONTEXT_WORDS_PATH = ROOT / "resources" / "context_words.txt"
+CORS_ORIGINS = [
+    o.strip()
+    for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+    if o.strip()
+]
 
 ALPHA = 0.6
 BETA = 0.4
