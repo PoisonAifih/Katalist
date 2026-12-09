@@ -28,9 +28,42 @@ def load_context_words() -> list[str]:
     return words
 
 
+@lru_cache(maxsize=1)
+def load_buyable_words() -> set[str]:
+    words: set[str] = set()
+    if config.SEED_PATH.is_file():
+        for line in config.SEED_PATH.read_text(encoding="utf-8").splitlines():
+            word = line.strip()
+            if word and not word.startswith("#"):
+                words.add(word)
+    extra = config.ROOT / "resources" / "extra_items.jsonl"
+    if extra.is_file():
+        with extra.open(encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if line:
+                    words.add(json.loads(line)["word"])
+    return words
+
+
+@lru_cache(maxsize=1)
+def load_sense_words() -> set[str]:
+    if not config.SENSES_PATH.is_file():
+        return set()
+    words: set[str] = set()
+    with config.SENSES_PATH.open(encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line:
+                words.add(json.loads(line)["word"])
+    return words
+
+
 def clear_links_cache() -> None:
     load_compounds.cache_clear()
     load_context_words.cache_clear()
+    load_buyable_words.cache_clear()
+    load_sense_words.cache_clear()
 
 
 def marketplace_urls(term: str) -> dict[str, str]:
@@ -46,18 +79,22 @@ def marketplace_urls(term: str) -> dict[str, str]:
 
 
 def _context_variant(word: str, query: str) -> str | None:
+    # single-token buyable seeds only (avoid "penyedot wc wastafel")
+    if " " in word or word not in load_buyable_words():
+        return None
     q = (query or "").lower()
-    # file order is preference; only use whole-token / phrase hits
+    word_l = word.lower()
     tokens = set(q.split())
     for ctx in load_context_words():
+        ctx_l = ctx.lower()
+        if ctx_l == word_l or ctx_l in word_l.split():
+            continue
         if " " in ctx:
-            hit = ctx in q
+            hit = ctx_l in q
         else:
-            hit = ctx in tokens
+            hit = ctx_l in tokens
         if hit:
-            variant = f"{word} {ctx}"
-            if variant != word:
-                return variant
+            return f"{word} {ctx}"
     return None
 
 
@@ -85,6 +122,7 @@ def build_variants(
 ) -> list[str]:
     ordered: list[str] = []
     seen = {word.lower()}
+    sense_words = load_sense_words()
 
     def add(term: str | None) -> None:
         cleaned = _usable_variant(word, term)
@@ -100,7 +138,9 @@ def build_variants(
     for example in sense.get("examples") or []:
         add(example)
     for compound in load_compounds().get(word, []):
-        add(compound)
+        # only compounds that survived sense filters (noun + label + function)
+        if compound in sense_words:
+            add(compound)
     return ordered[:max_extra]
 
 
