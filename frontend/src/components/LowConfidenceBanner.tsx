@@ -2,9 +2,24 @@ export function LowConfidenceBanner() {
   return (
     <div
       role="status"
-      className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
+      className="relative mx-auto max-w-md px-4 py-3 text-sm text-[var(--ink)]"
+      style={{
+        background: 'var(--mustard-soft)',
+        boxShadow: 'var(--shadow-paper)',
+        transform: 'rotate(-1.2deg)',
+      }}
     >
-      Hasil kurang yakin, coba jelaskan lebih detail
+      <span className="tape" aria-hidden="true" />
+      <p className="font-medium">Hasil kurang yakin, coba jelaskan lebih detail</p>
+      <svg
+        className="absolute -right-1 -bottom-1 text-[var(--ink)] opacity-40"
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        aria-hidden="true"
+      >
+        <path d="M3 14l5-11M11 14l4-9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
     </div>
   )
 }

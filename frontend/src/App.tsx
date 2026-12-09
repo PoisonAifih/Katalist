@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { isMockMode, search } from './api'
 import { About } from './components/About'
+import { BangDoodle, PaperMascot, SparkleDoodle } from './components/PaperMascot'
 import { ExampleChips } from './components/ExampleChips'
 import { LowConfidenceBanner } from './components/LowConfidenceBanner'
 import { ResultCard } from './components/ResultCard'
@@ -62,10 +63,7 @@ export default function App() {
 
   const highlightList = useMemo(() => {
     if (!response) return []
-    return [
-      ...response.normalized.split(/\s+/),
-      ...response.expanded_terms,
-    ]
+    return [...response.normalized.split(/\s+/), ...response.expanded_terms]
   }, [response])
 
   function toggleDev(next: boolean) {
@@ -79,141 +77,200 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-      <header className="mb-8 text-center sm:mb-10">
-        <p className="font-display text-4xl font-bold tracking-tight text-[var(--accent)] sm:text-5xl">
-          Cariin
-        </p>
-        <p className="mt-2 text-base text-[var(--ink-soft)] sm:text-lg">
-          Ceritain masalahnya, kami cariin barangnya.
-        </p>
-        {isMockMode() && (
-          <p className="mt-2 text-xs font-medium text-[var(--muted)]">mode mock aktif</p>
-        )}
-      </header>
-
-      <main className="flex flex-1 flex-col gap-6">
-        <SearchBar
-          value={query}
-          onChange={setQuery}
-          onSubmit={() => runSearch(query)}
-          loading={ui === 'loading'}
+    <div className="flex min-h-dvh flex-col">
+      <div className="relative mx-auto w-full max-w-5xl flex-1 px-4 pb-8 pt-8 sm:px-6 sm:pt-12">
+        {/* collage scraps */}
+        <div
+          className="scrap scrap-mustard torn absolute -top-2 right-[8%] hidden h-16 w-28 sm:block"
+          style={{ transform: 'rotate(12deg)' }}
+          aria-hidden="true"
+        />
+        <div
+          className="scrap scrap-sage torn absolute top-24 -left-3 hidden h-14 w-20 md:block"
+          style={{ transform: 'rotate(-14deg)' }}
+          aria-hidden="true"
+        />
+        <div
+          className="scrap scrap-terracotta torn absolute top-[18rem] right-0 hidden h-12 w-16 lg:block"
+          style={{ transform: 'rotate(8deg)', opacity: 0.85 }}
+          aria-hidden="true"
         />
 
-        <ExampleChips
-          disabled={ui === 'loading'}
-          onSelect={(ex) => {
-            setQuery(ex)
-            void runSearch(ex)
-          }}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-soft)]">
-            <input
-              type="checkbox"
-              checked={devMode}
-              onChange={(e) => toggleDev(e.target.checked)}
-              className="size-4 rounded border-[var(--border)] accent-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-            />
-            mode dev
-          </label>
-          {devMode && (
-            <fieldset className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
-              <legend className="sr-only">Metode pencarian</legend>
-              {(['tfidf', 'embedding', 'hybrid'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => changeMethod(m)}
-                  aria-pressed={method === m}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                    method === m
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {m === 'tfidf' ? 'TF-IDF' : m === 'embedding' ? 'Embedding' : 'Hybrid'}
-                </button>
-              ))}
-            </fieldset>
-          )}
-        </div>
-
-        {ui === 'empty' && (
-          <p className="text-center text-sm text-[var(--muted)]">
-            Tulis masalah rumah tangga atau pilih salah satu contoh di atas.
-          </p>
-        )}
-
-        {ui === 'loading' && (
-          <div className="space-y-4" aria-busy="true" aria-label="Memuat hasil">
-            <SkeletonCard />
-            <SkeletonCard />
-          </div>
-        )}
-
-        {ui === 'error' && (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-300/70 bg-red-50 px-4 py-4 text-sm text-red-900 dark:border-red-500/40 dark:bg-red-950/40 dark:text-red-100"
-          >
-            <p className="mb-3 font-medium">API tidak bisa dihubungi.</p>
-            <p className="mb-3 text-[var(--muted)] dark:text-red-200/80">{errorMsg}</p>
-            <button
-              type="button"
-              onClick={() => runSearch(query)}
-              className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-            >
-              Coba lagi
-            </button>
-          </div>
-        )}
-
-        {ui === 'no_results' && response && (
-          <div className="space-y-4">
-            {response.low_confidence && <LowConfidenceBanner />}
-            <p className="text-center text-sm text-[var(--muted)]">
-              Tidak ada hasil. Coba jelaskan masalahnya lebih detail.
+        <header className="relative mb-8 grid items-center gap-6 lg:mb-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative z-10">
+            <div className="mb-3 flex items-center gap-2">
+              <p className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+                Cariin
+              </p>
+              <BangDoodle className="text-[var(--ink)] opacity-70" />
+            </div>
+            <h1 className="font-display text-3xl leading-[1.05] font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl lg:text-5xl">
+              Ceritain masalahnya,
+              <br />
+              kami cariin barangnya.
+            </h1>
+            <p className="mt-3 max-w-md text-base text-[var(--ink-soft)] sm:text-lg">
+              Jelaskan kerusakan atau kebutuhan rumah tangga — kami sarankan barang yang pas.
             </p>
-          </div>
-        )}
-
-        {ui === 'ready' && response && (
-          <div className="space-y-4">
-            {response.low_confidence && <LowConfidenceBanner />}
-
-            {devMode && (
-              <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs text-[var(--ink-soft)]">
-                <p>
-                  <span className="text-[var(--muted)]">normalized:</span> {response.normalized}
-                </p>
-                <p className="mt-1">
-                  <span className="text-[var(--muted)]">expanded_terms:</span>{' '}
-                  {response.expanded_terms.join(', ') || '—'}
-                </p>
-                <p className="mt-1">
-                  <span className="text-[var(--muted)]">method:</span> {method}
-                </p>
-              </div>
+            {isMockMode() && (
+              <p className="mt-2 font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
+                mode mock aktif
+              </p>
             )}
 
-            {response.results.map((r) => (
-              <ResultCard
-                key={r.word}
-                result={r}
-                query={response.query}
-                highlightTermsList={highlightList}
-                showScores={devMode}
+            <div className="relative mt-6 max-w-xl">
+              <SparkleDoodle className="absolute -top-4 -right-1 text-[var(--ink)] opacity-50 sm:right-6" />
+              <SearchBar
+                value={query}
+                onChange={setQuery}
+                onSubmit={() => runSearch(query)}
+                loading={ui === 'loading'}
               />
-            ))}
+            </div>
           </div>
-        )}
-      </main>
 
-      <footer className="mt-14">
-        <About />
-      </footer>
+          <div className="relative mx-auto w-full max-w-[17rem] sm:max-w-[19rem] lg:max-w-none">
+            <div
+              className="scrap scrap-mustard torn absolute -top-3 -left-4 h-20 w-24 sm:h-24 sm:w-28"
+              style={{ transform: 'rotate(-18deg)' }}
+              aria-hidden="true"
+            />
+            <div
+              className="scrap scrap-denim torn absolute -right-2 bottom-4 h-16 w-20 sm:h-20 sm:w-24"
+              style={{ transform: 'rotate(14deg)' }}
+              aria-hidden="true"
+            />
+            <PaperMascot className="relative z-10 mx-auto h-auto w-full drop-shadow-[0_10px_18px_rgba(28,25,23,0.12)]" />
+          </div>
+        </header>
+
+        <main className="relative z-10 mx-auto flex max-w-3xl flex-col gap-6">
+          <ExampleChips
+            disabled={ui === 'loading'}
+            onSelect={(ex) => {
+              setQuery(ex)
+              void runSearch(ex)
+            }}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-soft)]">
+              <input
+                type="checkbox"
+                checked={devMode}
+                onChange={(e) => toggleDev(e.target.checked)}
+                className="size-4 accent-[var(--denim)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+              />
+              mode dev
+            </label>
+            {devMode && (
+              <fieldset
+                className="torn flex items-center gap-1 p-1"
+                style={{ background: 'var(--paper-white)', boxShadow: 'var(--shadow-paper)' }}
+              >
+                <legend className="sr-only">Metode pencarian</legend>
+                {(['tfidf', 'embedding', 'hybrid'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => changeMethod(m)}
+                    aria-pressed={method === m}
+                    className={`px-3 py-1.5 font-mono text-[0.65rem] font-semibold tracking-wide uppercase transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                      method === m
+                        ? 'bg-[var(--ink)] text-[var(--paper-white)]'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {m === 'tfidf' ? 'TF-IDF' : m === 'embedding' ? 'Embedding' : 'Hybrid'}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+          </div>
+
+          {ui === 'empty' && (
+            <p className="text-center text-sm text-[var(--muted)]">
+              Tulis masalah rumah tangga atau pilih salah satu contoh di atas.
+            </p>
+          )}
+
+          {ui === 'loading' && (
+            <div className="space-y-4" aria-busy="true" aria-label="Memuat hasil">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          )}
+
+          {ui === 'error' && (
+            <div
+              role="alert"
+              className="torn relative px-4 py-4 text-sm text-[var(--ink)]"
+              style={{
+                background: '#f3d5cb',
+                boxShadow: 'var(--shadow-paper)',
+                transform: 'rotate(-0.6deg)',
+              }}
+            >
+              <span className="tape tape-right" aria-hidden="true" />
+              <p className="mb-2 font-medium">API tidak bisa dihubungi.</p>
+              <p className="mb-3 text-[var(--ink-soft)]">{errorMsg}</p>
+              <button
+                type="button"
+                onClick={() => runSearch(query)}
+                className="kraft-btn"
+              >
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {ui === 'no_results' && response && (
+            <div className="space-y-4">
+              {response.low_confidence && <LowConfidenceBanner />}
+              <p className="text-center text-sm text-[var(--muted)]">
+                Tidak ada hasil. Coba jelaskan masalahnya lebih detail.
+              </p>
+            </div>
+          )}
+
+          {ui === 'ready' && response && (
+            <div className="space-y-5">
+              {response.low_confidence && <LowConfidenceBanner />}
+
+              {devMode && (
+                <div
+                  className="torn px-4 py-3 font-mono text-xs text-[var(--ink-soft)]"
+                  style={{ background: 'var(--paper-white)', boxShadow: 'var(--shadow-paper)' }}
+                >
+                  <p>
+                    <span className="text-[var(--muted)]">normalized:</span> {response.normalized}
+                  </p>
+                  <p className="mt-1">
+                    <span className="text-[var(--muted)]">expanded_terms:</span>{' '}
+                    {response.expanded_terms.join(', ') || '—'}
+                  </p>
+                  <p className="mt-1">
+                    <span className="text-[var(--muted)]">method:</span> {method}
+                  </p>
+                </div>
+              )}
+
+              {response.results.map((r, i) => (
+                <ResultCard
+                  key={r.word}
+                  result={r}
+                  query={response.query}
+                  highlightTermsList={highlightList}
+                  showScores={devMode}
+                  index={i}
+                />
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
+
+      <About />
     </div>
   )
 }

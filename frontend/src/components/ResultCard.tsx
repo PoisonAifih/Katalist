@@ -5,11 +5,20 @@ import { FeedbackButtons } from './FeedbackButtons'
 import { MarketplaceButtons } from './MarketplaceButtons'
 import { WordDetail } from './WordDetail'
 
+const CARD_TONES = [
+  { bg: 'var(--paper-white)', tape: 'tape' },
+  { bg: 'var(--mustard-soft)', tape: 'tape tape-right' },
+  { bg: 'var(--sage-soft)', tape: 'tape tape-left' },
+  { bg: 'var(--denim-soft)', tape: 'tape' },
+  { bg: 'var(--kraft-soft)', tape: 'tape tape-right' },
+]
+
 interface ResultCardProps {
   result: SearchResult
   query: string
   highlightTermsList: string[]
   showScores?: boolean
+  index?: number
 }
 
 export function ResultCard({
@@ -17,12 +26,16 @@ export function ResultCard({
   query,
   highlightTermsList,
   showScores,
+  index = 0,
 }: ResultCardProps) {
   const [variantIndex, setVariantIndex] = useState(0)
   const parts = useMemo(
     () => highlightTerms(result.matched_sense.definition, highlightTermsList),
     [result.matched_sense.definition, highlightTermsList],
   )
+
+  const tone = CARD_TONES[index % CARD_TONES.length]
+  const tilt = index % 2 === 0 ? -0.4 : 0.5
 
   const activeLinks =
     result.links[variantIndex] ??
@@ -35,32 +48,30 @@ export function ResultCard({
     }
 
   return (
-    <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+    <article
+      className="torn-soft relative px-5 py-5 shadow-[var(--shadow-paper)] sm:px-6"
+      style={{ background: tone.bg, transform: `rotate(${tilt}deg)` }}
+    >
+      <span className={tone.tape} aria-hidden="true" />
+
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
           {result.word}
         </h2>
-        <div className="flex items-center gap-2">
-          {result.matched_sense.label && (
-            <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
-              {result.matched_sense.label}
-            </span>
-          )}
-          {showScores && (
-            <span className="font-mono text-xs text-[var(--muted)]">
-              score {result.score.toFixed(3)}
-            </span>
-          )}
-        </div>
+        {showScores && (
+          <span className="font-mono text-xs text-[var(--muted)]">
+            score {result.score.toFixed(3)}
+          </span>
+        )}
       </div>
 
+      <p className="mb-1 font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
+        kenapa barang ini?
+      </p>
       <p className="mb-4 text-[var(--ink-soft)] leading-relaxed">
         {parts.map((part, i) =>
           part.highlight ? (
-            <mark
-              key={i}
-              className="rounded-sm bg-[var(--highlight)] px-0.5 text-[var(--ink)]"
-            >
+            <mark key={i} className="marker-hl">
               {part.text}
             </mark>
           ) : (
@@ -77,11 +88,18 @@ export function ResultCard({
               type="button"
               onClick={() => setVariantIndex(i)}
               aria-pressed={variantIndex === i}
-              className={`rounded-full px-3 py-1 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
-                variantIndex === i
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'border border-[var(--border)] text-[var(--ink-soft)] hover:border-[var(--accent)]'
+              className={`paper-tag focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ${
+                variantIndex === i ? 'is-active' : ''
               }`}
+              style={{
+                background:
+                  variantIndex === i
+                    ? 'var(--denim)'
+                    : i % 2 === 0
+                      ? 'var(--paper-white)'
+                      : 'var(--mustard-soft)',
+                color: variantIndex === i ? '#fff' : 'var(--ink)',
+              }}
             >
               {v}
             </button>
@@ -90,11 +108,13 @@ export function ResultCard({
       )}
 
       <div className="mb-4">
-        <p className="mb-2 text-xs text-[var(--muted)]">Cari: {activeLinks.term}</p>
+        <p className="mb-2 font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
+          Cari: {activeLinks.term}
+        </p>
         <MarketplaceButtons links={activeLinks} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(28,25,23,0.12)] pt-3">
         <WordDetail word={result.word} />
         <FeedbackButtons query={query} word={result.word} />
       </div>

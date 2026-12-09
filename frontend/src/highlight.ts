@@ -13,45 +13,51 @@ export function highlightTerms(text: string, terms: string[]): TextPart[] {
   if (unique.length === 0) return [{ text, highlight: false }]
 
   const parts: TextPart[] = []
-  let i = 0
-  const lower = text.toLowerCase()
-
-  while (i < text.length) {
-    let matchedLen = 0
-    for (const term of unique) {
-      const len = matchLen(lower.slice(i), term)
-      if (len > matchedLen) matchedLen = len
-    }
-    if (matchedLen > 0) {
-      parts.push({ text: text.slice(i, i + matchedLen), highlight: true })
-      i += matchedLen
-    } else {
-      const start = i
-      i += 1
-      while (i < text.length) {
-        let hit = false
-        for (const term of unique) {
-          if (matchLen(lower.slice(i), term) > 0) {
-            hit = true
-            break
-          }
-        }
-        if (hit) break
-        i += 1
-      }
-      parts.push({ text: text.slice(start, i), highlight: false })
-    }
+  const tokenRe = /(\p{L}[\p{L}\p{N}-]*|[^\p{L}]+)/gu
+  let m: RegExpExecArray | null
+  while ((m = tokenRe.exec(text)) !== null) {
+    const token = m[0]
+    const isWord = /^\p{L}/u.test(token)
+    parts.push({
+      text: token,
+      highlight: isWord && tokenMatches(token.toLowerCase(), unique),
+    })
   }
 
-  return parts
+  return mergeAdjacent(parts)
 }
 
-function matchLen(haystack: string, term: string): number {
-  if (haystack.startsWith(term)) return term.length
-  if (term.length < 4) return 0
-  const prefix = term.slice(0, 4)
-  if (!haystack.startsWith(prefix)) return 0
-  let n = 4
-  while (n < term.length && n < haystack.length && term[n] === haystack[n]) n += 1
-  return n
+function tokenMatches(token: string, terms: string[]): boolean {
+  for (const term of terms) {
+    if (term.length < 4) {
+      if (token === term) return true
+      continue
+    }
+    const stem = term.slice(0, 4)
+    if (
+      token === term ||
+      token.startsWith(term) ||
+      token.includes(term) ||
+      token.startsWith(stem) ||
+      token.includes(stem)
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+function mergeAdjacent(parts: TextPart[]): TextPart[] {
+  if (parts.length === 0) return [{ text: '', highlight: false }]
+  const out: TextPart[] = [{ ...parts[0] }]
+  for (let i = 1; i < parts.length; i += 1) {
+    const cur = parts[i]
+    const prev = out[out.length - 1]
+    if (prev.highlight === cur.highlight) {
+      prev.text += cur.text
+    } else {
+      out.push({ ...cur })
+    }
+  }
+  return out
 }

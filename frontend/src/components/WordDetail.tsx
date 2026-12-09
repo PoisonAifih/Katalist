@@ -33,20 +33,18 @@ export function WordDetail({ word }: WordDetailProps) {
         type="button"
         onClick={() => void toggle()}
         aria-expanded={open}
-        className="text-sm font-medium text-[var(--accent)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        className="text-sm font-medium text-[var(--denim)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
       >
-        {open ? 'sembunyikan definisi' : 'lihat definisi lengkap'}
+        {open ? 'sembunyikan detail' : 'lihat detail'}
       </button>
       {open && (
         <div
-          className="mt-3 space-y-3 border-t border-[var(--border)] pt-3"
+          className="mt-3 space-y-3 border-t border-[rgba(28,25,23,0.12)] pt-3"
           role="region"
-          aria-label={`Definisi lengkap ${word}`}
+          aria-label={`Detail ${word}`}
         >
           {loading && <p className="text-sm text-[var(--muted)]">Memuat…</p>}
-          {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">Gagal memuat definisi.</p>
-          )}
+          {error && <p className="text-sm text-[var(--terracotta)]">Gagal memuat detail.</p>}
           {data && data.senses.length === 0 && (
             <p className="text-sm text-[var(--muted)]">Tidak ada sense tersimpan.</p>
           )}
@@ -55,13 +53,8 @@ export function WordDetail({ word }: WordDetailProps) {
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-[var(--muted)]">{sense.id}</span>
                 {sense.pos && (
-                  <span className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--ink-soft)]">
+                  <span className="paper-tag !px-1.5 !py-0.5 !text-xs" style={{ background: 'var(--paper-white)' }}>
                     {sense.pos}
-                  </span>
-                )}
-                {sense.label && (
-                  <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-xs font-medium text-[var(--accent)]">
-                    {sense.label}
                   </span>
                 )}
               </div>

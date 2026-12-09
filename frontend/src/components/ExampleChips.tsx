@@ -14,19 +14,28 @@ interface ExampleChipsProps {
 
 export function ExampleChips({ onSelect, disabled }: ExampleChipsProps) {
   return (
-    <div className="flex flex-wrap justify-center gap-2" role="list" aria-label="Contoh pencarian">
-      {EXAMPLES.map((ex) => (
-        <button
-          key={ex}
-          type="button"
-          role="listitem"
-          disabled={disabled}
-          onClick={() => onSelect(ex)}
-          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--ink-soft)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-50"
-        >
-          {ex}
-        </button>
+    <ul className="flex flex-wrap justify-center gap-2" aria-label="Contoh pencarian">
+      {EXAMPLES.map((ex, i) => (
+        <li key={ex}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onSelect(ex)}
+            className="paper-tag focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:opacity-50"
+            style={{
+              background:
+                i % 3 === 0
+                  ? 'var(--mustard-soft)'
+                  : i % 3 === 1
+                    ? 'var(--sage-soft)'
+                    : 'var(--denim-soft)',
+              transform: `rotate(${i % 2 === 0 ? -1.2 : 1}deg)`,
+            }}
+          >
+            {ex}
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

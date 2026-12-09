@@ -25,7 +25,7 @@ export function FeedbackButtons({ query, word }: FeedbackButtonsProps) {
 
   if (voted) {
     return (
-      <p className="text-sm text-[var(--accent)]" role="status">
+      <p className="font-mono text-xs tracking-wide text-[var(--sage)]" role="status">
         Terima kasih
       </p>
     )
@@ -38,7 +38,7 @@ export function FeedbackButtons({ query, word }: FeedbackButtonsProps) {
         disabled={pending}
         onClick={() => vote(true)}
         aria-label="Hasil membantu"
-        className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-sm transition hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-50"
+        className="rounded-sm border border-[rgba(28,25,23,0.18)] bg-[var(--paper-white)] px-2.5 py-1 text-sm shadow-[1px_1px_0_rgba(28,25,23,0.08)] transition hover:-rotate-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:opacity-50"
       >
         👍
       </button>
@@ -47,7 +47,7 @@ export function FeedbackButtons({ query, word }: FeedbackButtonsProps) {
         disabled={pending}
         onClick={() => vote(false)}
         aria-label="Hasil tidak membantu"
-        className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-sm transition hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-50"
+        className="rounded-sm border border-[rgba(28,25,23,0.18)] bg-[var(--paper-white)] px-2.5 py-1 text-sm shadow-[1px_1px_0_rgba(28,25,23,0.08)] transition hover:rotate-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:opacity-50"
       >
         👎
       </button>
