@@ -1,154 +1,102 @@
 {
-  "bocor": [
-    "tambal",
-    "tutup",
-    "rekat",
-    "sumbat",
-    "sambung"
-  ],
-  "rembes": [
-    "tambal",
-    "tutup",
-    "rekat",
-    "sumbat",
-    "sambung"
-  ],
-  "tersumbat": [
-    "sedot",
-    "bersih",
-    "lancar",
-    "sumbat"
-  ],
-  "mampet": [
-    "sedot",
-    "bersih",
-    "lancar",
-    "sumbat"
-  ],
-  "kusam": [
-    "warna",
-    "cat",
-    "lapis",
-    "lindung"
-  ],
-  "pudar": [
-    "warna",
-    "cat",
-    "lapis",
-    "lindung"
-  ],
-  "lapuk": [
-    "warna",
-    "cat",
-    "lapis",
-    "lindung"
-  ],
-  "mengelupas": [
-    "warna",
-    "cat",
-    "lapis",
-    "lindung"
-  ],
-  "karat": [
-    "karat",
-    "bersih",
-    "lapis",
-    "amplas"
-  ],
-  "karatan": [
-    "karat",
-    "bersih",
-    "lapis",
-    "amplas"
-  ],
-  "longgar": [
-    "kencang",
-    "kunci",
-    "ikat",
-    "baut",
-    "paku",
-    "obeng"
-  ],
-  "goyang": [
-    "kencang",
-    "kunci",
-    "ikat",
-    "baut",
-    "paku",
-    "obeng"
-  ],
-  "copot": [
-    "kencang",
-    "kunci",
-    "ikat",
-    "baut",
-    "paku",
-    "obeng"
-  ],
-  "kendur": [
-    "kencang",
-    "kunci",
-    "ikat",
-    "baut",
-    "paku",
-    "obeng"
-  ],
-  "kendor": [
-    "kencang",
-    "kunci",
-    "ikat",
-    "baut",
-    "paku",
-    "obeng"
-  ],
-  "patah": [
-    "sambung",
-    "rekat",
-    "lem"
-  ],
-  "retak": [
-    "sambung",
-    "rekat",
-    "lem"
-  ],
-  "pecah": [
-    "sambung",
-    "rekat",
-    "lem"
-  ],
-  "kotor": [
-    "bersih",
-    "cuci",
-    "sikat"
-  ],
-  "noda": [
-    "bersih",
-    "cuci",
-    "sikat"
-  ],
-  "berjamur": [
-    "bersih",
-    "cuci",
-    "sikat"
-  ],
-  "gelap": [
-    "terang",
-    "lampu",
-    "cahaya"
-  ],
-  "mati lampu": [
-    "terang",
-    "lampu",
-    "cahaya"
-  ],
-  "panas": [
-    "dingin",
-    "angin",
-    "kipas"
-  ],
-  "gerah": [
-    "dingin",
-    "angin",
-    "kipas"
-  ]
+  "bocor": {
+    "actions": ["tambal", "tutup", "rekat", "sumbat", "sambung"],
+    "items": ["selotip pipa", "sealant", "lem", "lakban"]
+  },
+  "rembes": {
+    "actions": ["tambal", "tutup", "rekat", "sumbat", "sambung"],
+    "items": ["selotip pipa", "sealant", "lem", "lakban"]
+  },
+  "tersumbat": {
+    "actions": ["sedot", "bersih", "lancar", "sumbat"],
+    "items": ["penyedot wc", "soda api"]
+  },
+  "mampet": {
+    "actions": ["sedot", "bersih", "lancar", "sumbat"],
+    "items": ["penyedot wc", "soda api"]
+  },
+  "kusam": {
+    "actions": ["warna", "lapis", "lindung"],
+    "items": ["cat", "pelitur", "pernis"]
+  },
+  "pudar": {
+    "actions": ["warna", "lapis", "lindung"],
+    "items": ["cat", "pelitur", "pernis"]
+  },
+  "lapuk": {
+    "actions": ["warna", "lapis", "lindung"],
+    "items": ["cat", "pelitur", "pernis"]
+  },
+  "mengelupas": {
+    "actions": ["warna", "lapis", "lindung"],
+    "items": ["cat", "pelitur", "pernis"]
+  },
+  "karat": {
+    "actions": ["karat", "bersih", "lapis"],
+    "items": ["ampelas", "cat"]
+  },
+  "karatan": {
+    "actions": ["karat", "bersih", "lapis"],
+    "items": ["ampelas", "cat"]
+  },
+  "longgar": {
+    "actions": ["kencang", "kunci", "ikat", "baut", "paku"],
+    "items": ["obeng"]
+  },
+  "goyang": {
+    "actions": ["kencang", "kunci", "ikat", "baut", "paku"],
+    "items": ["obeng"]
+  },
+  "copot": {
+    "actions": ["kencang", "kunci", "ikat", "baut", "paku"],
+    "items": ["obeng"]
+  },
+  "kendur": {
+    "actions": ["kencang", "kunci", "ikat", "baut", "paku"],
+    "items": ["obeng"]
+  },
+  "kendor": {
+    "actions": ["kencang", "kunci", "ikat", "baut", "paku"],
+    "items": ["obeng"]
+  },
+  "patah": {
+    "actions": ["sambung", "rekat"],
+    "items": ["lem"]
+  },
+  "retak": {
+    "actions": ["sambung", "rekat"],
+    "items": ["lem"]
+  },
+  "pecah": {
+    "actions": ["sambung", "rekat"],
+    "items": ["lem"]
+  },
+  "kotor": {
+    "actions": ["bersih", "cuci"],
+    "items": ["sikat", "pembersih", "pemutih"]
+  },
+  "noda": {
+    "actions": ["bersih", "cuci"],
+    "items": ["sikat", "pembersih", "pemutih"]
+  },
+  "berjamur": {
+    "actions": ["bersih", "cuci"],
+    "items": ["sikat", "pembersih", "pemutih"]
+  },
+  "gelap": {
+    "actions": ["terang", "cahaya"],
+    "items": ["lampu", "senter"]
+  },
+  "mati lampu": {
+    "actions": ["terang", "cahaya"],
+    "items": ["lampu", "senter"]
+  },
+  "panas": {
+    "actions": ["dingin", "angin"],
+    "items": ["kipas"]
+  },
+  "gerah": {
+    "actions": ["dingin", "angin"],
+    "items": ["kipas"]
+  }
 }

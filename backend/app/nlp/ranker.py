@@ -95,11 +95,15 @@ def clear_index_cache() -> None:
     load_seed_words.cache_clear()
 
 
-def _match_terms(normalized: str, expanded_terms: list[str], seed: set[str]) -> set[str]:
-    # expanded item terms always count; query seed tokens only when no problem-expansion
-    # (avoids boosting object nouns like wastafel/keran on problem queries)
+def _match_terms(
+    normalized: str,
+    expanded_terms: list[str],
+    item_terms: list[str],
+    seed: set[str],
+) -> set[str]:
+    # headword bonus only on buyable item terms; seed tokens only when no expansion
     if expanded_terms:
-        return set(expanded_terms)
+        return set(item_terms)
     return {tok for tok in normalized.split() if tok in seed}
 
 
@@ -166,9 +170,10 @@ def search(
     index = load_index()
     normalized = normalize(query)
     expanded_terms: list[str] = []
+    item_terms: list[str] = []
     query_text = normalized
     if expand_query:
-        query_text, expanded_terms = expand(normalized)
+        query_text, expanded_terms, item_terms = expand(normalized)
 
     n = len(index["senses"])
     scores = np.zeros(n, dtype=np.float64)
@@ -192,7 +197,11 @@ def search(
     if config.USE_GENERIC_PENALTY:
         scores = scores - config.GENERIC_PENALTY * index["generic_mask"].astype(np.float64)
 
-    match_terms = _match_terms(normalized, expanded_terms, index["seed"]) if config.USE_HEADWORD_MATCH else set()
+    match_terms = (
+        _match_terms(normalized, expanded_terms, item_terms, index["seed"])
+        if config.USE_HEADWORD_MATCH
+        else set()
+    )
     seed = index["seed"]
 
     # word score may include headword bonus; matched_sense picks best eligible sense
