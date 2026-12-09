@@ -1,0 +1,8 @@
+backend/data/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.pytest_cache/
+*.egg-info/

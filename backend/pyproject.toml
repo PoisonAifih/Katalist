@@ -1,0 +1,13 @@
+[project]
+name = "cariin-backend"
+version = "0.1.0"
+description = "Cariin backend"
+requires-python = ">=3.11"
+dependencies = [
+    "datasets>=3.0.0",
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
