@@ -11,7 +11,7 @@ POS_MAP = {
 }
 
 RAW_LABELS = {"ki", "kl", "ark", "Tek", "Kim", "Bio", "Med", "Dok", "Ling", "Pol", "cak"}
-SKIP_LABELS = {"ki", "kl", "ark"}
+DROP_LABELS = {"ki", "kl", "ark", "singkatan", "akronim", "prakategorial"}
 
 LABEL_NAMES = {
     "kiasan": "ki",
@@ -84,7 +84,7 @@ def parse_structured_row(row: dict) -> tuple[dict, list[str]]:
             unknown.append(part)
         else:
             mapped.append(short)
-    label = next((item for item in mapped if item in SKIP_LABELS), None)
+    label = next((item for item in mapped if item in DROP_LABELS), None)
     if label is None:
         label = next((item for item in mapped if item in RAW_LABELS), None)
     if label is None and mapped:
@@ -115,12 +115,24 @@ def examples_from_contoh(word: str, contoh: object) -> list[str]:
     return examples
 
 
-def filter_stage(sense: dict) -> str:
+def is_cross_reference(definition: object) -> bool:
+    return str(definition or "").lstrip().startswith("→")
+
+
+def filter_stage(sense: dict, seed: set[str] | None = None, *, strict: bool = False) -> str:
+    if is_cross_reference(sense.get("definition")):
+        return "dropped"
     if sense.get("pos") != "n":
         return "dropped"
-    if sense.get("label") in SKIP_LABELS:
+    if sense.get("label") in DROP_LABELS:
         return "pos"
-    if FUNCTION_RE.search(sense.get("definition") or "") is None:
+    matches = FUNCTION_RE.search(sense.get("definition") or "") is not None
+    seeded = bool(seed) and sense.get("word") in seed
+    if strict:
+        kept = seeded and matches
+    else:
+        kept = matches or seeded
+    if not kept:
         return "label"
     return "function"
 

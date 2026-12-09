@@ -1,4 +1,10 @@
-from app.kbbi_parser import assign_ids, filter_stage, parse_entry, parse_structured_row
+from app.kbbi_parser import (
+    assign_ids,
+    filter_stage,
+    is_cross_reference,
+    parse_entry,
+    parse_structured_row,
+)
 
 CAT_RAW = (
     "cat  n 1 bahan pewarna (berupa barang cair, cairan yang kental, atau tepung): "
@@ -126,3 +132,68 @@ def test_filter_drops_ki_and_non_function():
     assert ki["label"] == "ki"
     assert filter_stage(ki) == "pos"
     assert filter_stage(plain) == "label"
+
+
+def test_seed_keeps_pelitur_and_sekrup():
+    seed = {"pelitur", "sekrup"}
+    pelitur, _ = parse_structured_row(
+        {
+            "key": "pelitur",
+            "kelas": "Nomina",
+            "submakna": "cat pengilap kayu (kursi, meja, pintu, dan sebagainya)",
+            "contoh": None,
+        }
+    )
+    sekrup, _ = parse_structured_row(
+        {
+            "key": "sekrup",
+            "kelas": "Nomina",
+            "submakna": "pasak (paku besi) dan sebagainya yang berulir (dimasukkan pada kayu, besi, dan sebagainya dengan diputar)",
+            "contoh": None,
+        }
+    )
+    assert filter_stage(pelitur) == "label"
+    assert filter_stage(sekrup) == "label"
+    assert filter_stage(pelitur, seed) == "function"
+    assert filter_stage(sekrup, seed) == "function"
+    numbered = assign_ids([pelitur, sekrup])
+    assert [sense["id"] for sense in numbered] == ["pelitur#1", "sekrup#1"]
+    assert filter_stage(numbered[0], seed, strict=True) == "label"
+
+
+def test_singkatan_dropped():
+    sense, _ = parse_structured_row(
+        {
+            "key": "a.k.b.",
+            "kelas": "Nomina; singkatan",
+            "submakna": "ajun komisaris besar",
+            "contoh": None,
+        }
+    )
+    assert sense["label"] == "singkatan"
+    assert filter_stage(sense) == "pos"
+    assert filter_stage(sense, {"a.k.b."}) == "pos"
+    mixed, _ = parse_structured_row(
+        {
+            "key": "a.k.d.r.",
+            "kelas": "Nomina; Kedokteran dan Fisiologi; singkatan",
+            "submakna": "alat kontrasepsi dalam rahim",
+            "contoh": None,
+        }
+    )
+    assert mixed["label"] == "singkatan"
+    assert filter_stage(mixed) == "pos"
+
+
+def test_cross_reference_dropped():
+    sense, _ = parse_structured_row(
+        {
+            "key": "deterjen",
+            "kelas": None,
+            "submakna": "→ detergen",
+            "contoh": None,
+        }
+    )
+    assert sense["definition"] == "→ detergen"
+    assert is_cross_reference(sense["definition"])
+    assert filter_stage(sense, {"deterjen"}) == "dropped"
