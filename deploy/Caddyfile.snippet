@@ -1,11 +1,11 @@
 # Add inside the site block, before the final `handle { respond "Not found" 404 }`.
-redir /cariin /cariin/ 308
-handle_path /cariin/* {
+redir /katalist /katalist/ 308
+handle_path /katalist/* {
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8010
 	}
 	handle {
-		root * /srv/cariin-web
+		root * /srv/katalist-web
 		try_files {path} /index.html
 		file_server
 	}

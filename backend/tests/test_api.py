@@ -85,7 +85,7 @@ def test_query_validation(client: TestClient):
 
 
 def test_feedback_stored(client: TestClient, tmp_path, monkeypatch):
-    db_path = tmp_path / "cariin.db"
+    db_path = tmp_path / "katalist.db"
     monkeypatch.setattr(config, "DB_PATH", db_path)
     from app import db as db_mod
 

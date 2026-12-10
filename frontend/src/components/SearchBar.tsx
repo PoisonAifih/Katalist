@@ -15,12 +15,12 @@ export function SearchBar({ value, onChange, onSubmit, loading }: SearchBarProps
       }}
     >
       <span className="tape tape-left" aria-hidden="true" />
-      <label htmlFor="cariin-query" className="sr-only">
+      <label htmlFor="katalist-query" className="sr-only">
         Ceritakan masalahmu
       </label>
       <div className="torn paper-card flex items-center gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
         <input
-          id="cariin-query"
+          id="katalist-query"
           type="search"
           name="query"
           value={value}
@@ -32,7 +32,7 @@ export function SearchBar({ value, onChange, onSubmit, loading }: SearchBarProps
         <button
           type="submit"
           disabled={loading || !value.trim()}
-          aria-label={loading ? 'Mencari' : 'Cariin'}
+          aria-label={loading ? 'Mencari' : 'Cari'}
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[var(--paper-white)] transition hover:bg-[#2a2420] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-45 sm:size-12"
         >
           {loading ? (

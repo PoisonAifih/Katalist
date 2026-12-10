@@ -21,7 +21,7 @@ from app.schemas import (
     WordSense,
 )
 
-logger = logging.getLogger("cariin")
+logger = logging.getLogger("katalist")
 logging.basicConfig(level=logging.INFO)
 
 _state: dict = {"ready": False, "error": None}
@@ -52,7 +52,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Cariin", lifespan=lifespan)
+app = FastAPI(title="Katalist", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,

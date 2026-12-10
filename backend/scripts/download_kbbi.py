@@ -23,13 +23,13 @@ GITHUB_FALLBACKS = [
 
 
 def _json_get(url: str) -> object:
-    req = urllib.request.Request(url, headers={"User-Agent": "cariin-download-kbbi"})
+    req = urllib.request.Request(url, headers={"User-Agent": "katalist-download-kbbi"})
     with urllib.request.urlopen(req, timeout=120) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def _download_bytes(url: str, dest: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": "cariin-download-kbbi"})
+    req = urllib.request.Request(url, headers={"User-Agent": "katalist-download-kbbi"})
     with urllib.request.urlopen(req, timeout=180) as resp, dest.open("wb") as out:
         while True:
             chunk = resp.read(1 << 20)

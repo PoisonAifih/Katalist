@@ -1,14 +1,14 @@
 [Unit]
-Description=Cariin search API
+Description=Katalist search API
 After=network-online.target
 
 [Service]
 User=aifih
-WorkingDirectory=/home/aifih/Cariin/backend
+WorkingDirectory=/home/aifih/Katalist/backend
 Environment=HF_HUB_OFFLINE=1
 Environment=OMP_NUM_THREADS=2
 Environment=CORS_ORIGINS=https://poisonaifih.tail5d3722.ts.net
-ExecStart=/home/aifih/Cariin/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8010
+ExecStart=/home/aifih/Katalist/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 Restart=on-failure
 RestartSec=3
 

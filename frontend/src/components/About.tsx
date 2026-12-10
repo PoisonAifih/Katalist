@@ -27,7 +27,7 @@ export function About() {
             />
           </svg>
           <span className="font-display relative text-lg font-bold tracking-tight text-[var(--paper-white)]">
-            Cariin
+            Katalist
           </span>
         </div>
       </div>

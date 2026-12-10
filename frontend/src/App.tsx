@@ -9,8 +9,8 @@ import { SearchBar } from './components/SearchBar'
 import { SkeletonCard } from './components/SkeletonCard'
 import type { SearchMethod, SearchResponse } from './types'
 
-const METHOD_KEY = 'cariin-search-method'
-const BASE = import.meta.env.BASE_URL // '/cariin/'
+const METHOD_KEY = 'katalist-search-method'
+const BASE = import.meta.env.BASE_URL // '/katalist/'
 const DEV_MODE = window.location.pathname.replace(/\/+$/, '') === `${BASE}dev`
 
 type UiState = 'empty' | 'loading' | 'ready' | 'error' | 'no_results'
@@ -99,7 +99,7 @@ export default function App() {
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-2">
               <p className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
-                Cariin
+                Katalist
               </p>
               <BangDoodle className="text-[var(--ink)] opacity-70" />
             </div>

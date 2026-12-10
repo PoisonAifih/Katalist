@@ -1,10 +1,10 @@
-# Cariin
+# Katalist
 
 Describe a household problem in Indonesian; get the item you need, with marketplace search links.
 
 Example: *pipa wastafel bocor terus* → **selotip pipa** / **sealant** / **lem** → Tokopedia · Shopee · Blibli · Lazada
 
-Cariin is an NLP course project: a reverse dictionary over KBBI noun senses that describe functions (*bahan… untuk menambal…*). Your query is matched to those definitions; the headword is the suggested buyable item.
+Katalist is an NLP course project: a reverse dictionary over KBBI noun senses that describe functions (*bahan… untuk menambal…*). Your query is matched to those definitions; the headword is the suggested buyable item.
 
 ## Quick start (macOS)
 
@@ -16,7 +16,7 @@ make data          # download KBBI → senses → TF-IDF + embeddings (first run
 make dev           # API :8000 + frontend :5173; Ctrl-C stops both
 ```
 
-Open http://127.0.0.1:5173/cariin/ — or http://127.0.0.1:5173/cariin/dev for the developer view (TF-IDF / Embedding / Hybrid switcher, normalized and expanded query terms, raw scores).
+Open http://127.0.0.1:5173/katalist/ — or http://127.0.0.1:5173/katalist/dev for the developer view (TF-IDF / Embedding / Hybrid switcher, normalized and expanded query terms, raw scores).
 
 `make data` downloads the embedding model once; `make api`/`make dev` then run with `HF_HUB_OFFLINE=1`, so nothing is fetched at runtime.
 
@@ -131,9 +131,9 @@ From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 tes
 
 ## Deploy
 
-Live at https://poisonaifih.tail5d3722.ts.net/cariin/ (dev view: `/cariin/dev`).
+Live at https://poisonaifih.tail5d3722.ts.net/katalist/ (dev view: `/katalist/dev`).
 
-The VPS runs the API as a systemd service on `127.0.0.1:8010` ([`deploy/cariin.service`](deploy/cariin.service)), and Caddy serves the built frontend from `/srv/cariin-web` and proxies `/cariin/api/*` to it ([`deploy/Caddyfile.snippet`](deploy/Caddyfile.snippet)). Tailscale Funnel publishes Caddy over HTTPS. Frontend and API share one origin, so the frontend is built with `VITE_API_URL=/cariin` and no CORS is involved.
+The VPS runs the API as a systemd service on `127.0.0.1:8010` ([`deploy/katalist.service`](deploy/katalist.service)), and Caddy serves the built frontend from `/srv/katalist-web` and proxies `/katalist/api/*` to it ([`deploy/Caddyfile.snippet`](deploy/Caddyfile.snippet)). Tailscale Funnel publishes Caddy over HTTPS. Frontend and API share one origin, so the frontend is built with `VITE_API_URL=/katalist` and no CORS is involved.
 
 To ship a new commit: `make deploy` (add `--rebuild-index` via `deploy/deploy.sh --rebuild-index` after changing resources or extra items). It refuses to run with uncommitted changes, so what is live always matches a commit.
 
@@ -142,7 +142,7 @@ First-time setup on a new server, in short: copy the code and `backend/data/{raw
 ## Project layout
 
 ```
-cariin/
+katalist/
 ├── backend/           # FastAPI + retrieval (uv)
 │   ├── app/           # API, NLP, links, db
 │   ├── resources/     # slang, problem_actions, seeds, extras
