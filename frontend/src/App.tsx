@@ -9,8 +9,8 @@ import { SearchBar } from './components/SearchBar'
 import { SkeletonCard } from './components/SkeletonCard'
 import type { SearchMethod, SearchResponse } from './types'
 
-const DEV_KEY = 'cariin-dev-mode'
 const METHOD_KEY = 'cariin-search-method'
+const DEV_MODE = window.location.pathname.replace(/\/+$/, '') === '/dev'
 
 type UiState = 'empty' | 'loading' | 'ready' | 'error' | 'no_results'
 
@@ -32,8 +32,9 @@ function writeLocal(key: string, value: string): void {
 
 export default function App() {
   const [query, setQuery] = useState('')
-  const [devMode, setDevMode] = useState(() => readLocal(DEV_KEY, '0') === '1')
+  const devMode = DEV_MODE
   const [method, setMethod] = useState<SearchMethod>(() => {
+    if (!DEV_MODE) return 'hybrid'
     const m = readLocal(METHOD_KEY, 'hybrid')
     return m === 'tfidf' || m === 'embedding' || m === 'hybrid' ? m : 'hybrid'
   })
@@ -65,11 +66,6 @@ export default function App() {
     if (!response) return []
     return [...response.normalized.split(/\s+/), ...response.expanded_terms]
   }, [response])
-
-  function toggleDev(next: boolean) {
-    setDevMode(next)
-    writeLocal(DEV_KEY, next ? '1' : '0')
-  }
 
   function changeMethod(next: SearchMethod) {
     setMethod(next)
@@ -110,7 +106,7 @@ export default function App() {
               kami cariin barangnya.
             </h1>
             <p className="mt-3 max-w-md text-base text-[var(--ink-soft)] sm:text-lg">
-              Jelaskan kerusakan atau kebutuhan rumah tangga — kami sarankan barang yang pas.
+              Jelaskan/sebutkan masalahnya, lebih detail lebih baik.
             </p>
             {isMockMode() && (
               <p className="mt-2 font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
@@ -139,17 +135,14 @@ export default function App() {
             }}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-soft)]">
-              <input
-                type="checkbox"
-                checked={devMode}
-                onChange={(e) => toggleDev(e.target.checked)}
-                className="size-4 accent-[var(--denim)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-              />
-              mode dev
-            </label>
-            {devMode && (
+          {devMode && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
+                mode dev ·{' '}
+                <a href="/" className="underline hover:text-[var(--ink)]">
+                  keluar
+                </a>
+              </p>
               <fieldset
                 className="torn flex items-center gap-1 p-1"
                 style={{ background: 'var(--paper-white)', boxShadow: 'var(--shadow-paper)' }}
@@ -171,8 +164,8 @@ export default function App() {
                   </button>
                 ))}
               </fieldset>
-            )}
-          </div>
+            </div>
+          )}
 
           {ui === 'empty' && (
             <p className="text-center text-sm text-[var(--muted)]">

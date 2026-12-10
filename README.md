@@ -16,7 +16,7 @@ make data          # download KBBI → senses → TF-IDF + embeddings (first run
 make dev           # API :8000 + frontend :5173; Ctrl-C stops both
 ```
 
-Open http://127.0.0.1:5173
+Open http://127.0.0.1:5173 — or http://127.0.0.1:5173/dev for the developer view (TF-IDF / Embedding / Hybrid switcher, normalized and expanded query terms, raw scores).
 
 `make data` downloads the embedding model once; `make api`/`make dev` then run with `HF_HUB_OFFLINE=1`, so nothing is fetched at runtime.
 
