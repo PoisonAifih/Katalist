@@ -1,4 +1,4 @@
-.PHONY: setup data eval test api web dev
+.PHONY: setup data eval test api web dev deploy
 
 setup:
 	cd backend && uv sync
@@ -27,3 +27,6 @@ dev:
 	(cd backend && HF_HUB_OFFLINE=1 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000) & \
 	(cd frontend && npm run dev -- --host 127.0.0.1 --port 5173) & \
 	wait
+
+deploy:
+	deploy/deploy.sh

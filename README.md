@@ -97,6 +97,16 @@ From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 
 
 `method`: `tfidf` | `embedding` | `hybrid` (default). No outbound calls to KBBI or marketplaces at query time — links are search URLs only.
 
+## Deploy
+
+Live at https://poisonaifih.tail5d3722.ts.net/cariin/ (dev view: `/cariin/dev`).
+
+The VPS runs the API as a systemd service on `127.0.0.1:8010` ([`deploy/cariin.service`](deploy/cariin.service)), and Caddy serves the built frontend from `/srv/cariin-web` and proxies `/cariin/api/*` to it ([`deploy/Caddyfile.snippet`](deploy/Caddyfile.snippet)). Tailscale Funnel publishes Caddy over HTTPS. Frontend and API share one origin, so the frontend is built with `VITE_API_URL=/cariin` and no CORS is involved.
+
+To ship a new commit: `make deploy` (add `--rebuild-index` via `deploy/deploy.sh --rebuild-index` after changing resources or extra items). It refuses to run with uncommitted changes, so what is live always matches a commit.
+
+First-time setup on a new server, in short: copy the code and `backend/data/{raw,processed}`, create `backend/.venv` with CPU-only PyTorch (`pip install torch --index-url https://download.pytorch.org/whl/cpu`, then `pip install -r requirements.txt`), run `scripts/build_index.py` once (downloads the embedding model), install the unit and the Caddy route. The API needs roughly 0.9 GB of RAM.
+
 ## Project layout
 
 ```
