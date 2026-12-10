@@ -10,7 +10,8 @@ import { SkeletonCard } from './components/SkeletonCard'
 import type { SearchMethod, SearchResponse } from './types'
 
 const METHOD_KEY = 'cariin-search-method'
-const DEV_MODE = window.location.pathname.replace(/\/+$/, '') === '/dev'
+const BASE = import.meta.env.BASE_URL // '/cariin/'
+const DEV_MODE = window.location.pathname.replace(/\/+$/, '') === `${BASE}dev`
 
 type UiState = 'empty' | 'loading' | 'ready' | 'error' | 'no_results'
 
@@ -139,7 +140,7 @@ export default function App() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-mono text-[0.65rem] tracking-wide text-[var(--muted)] uppercase">
                 mode dev ·{' '}
-                <a href="/" className="underline hover:text-[var(--ink)]">
+                <a href={BASE} className="underline hover:text-[var(--ink)]">
                   keluar
                 </a>
               </p>
