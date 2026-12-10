@@ -8,3 +8,8 @@ dist/
 *.db
 .pytest_cache/
 *.egg-info/
+
+# non-code: editor/agent config, planning docs and reports (keep README screenshots)
+.cursor/
+docs/*
+!docs/screenshots/

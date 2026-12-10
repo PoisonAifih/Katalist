@@ -79,7 +79,7 @@ From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 
 
 **Interpretation:** Query expansion does most of the work — hybrid without expand stays weak on mapped problems, while TF-IDF/hybrid with expand dominate once the problem→item map covers the query. test2 rose from hybrid Top-5 0.500 (before map) to 1.000 after adding ~20 everyday problems plus a cause-not-cure guard against “alat untuk me\<problem\>” senses (e.g. `perobek` for `baju robek`). The labeled set is still small (~75), so treat absolute numbers as directional.
 
-## Deviations from PLAN.md
+## Deviations from the original plan
 
 - **Seed allow-list + extras:** buyable household nouns kept even when the function regex is thin; marketplace-common items (`selotip pipa`, `sealant`, `obat nyamuk`, `batu asah`, …) live in `resources/extra_items.jsonl`.
 - **Aliases:** ~3k single-token KBBI variants (`amplas`→`ampelas`) applied after slang.
@@ -107,7 +107,7 @@ cariin/
 │   ├── scripts/       # download / build / evaluate
 │   └── tests/
 ├── frontend/          # React + Vite + Tailwind
-├── docs/              # PLAN, milestone reports, screenshots/
+├── docs/screenshots/  # README images
 └── Makefile
 ```
 
