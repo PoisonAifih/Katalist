@@ -58,7 +58,7 @@ Query expansion reads `EXPANSION_SOURCE=hand|auto|both` (default **hand**). `aut
 | auto | test3 | 0.400 | 0.550 | 0.467 |
 | both | test3 | 0.550 | 0.650 | 0.592 |
 
-**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV.
+**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV. We still keep **hand** as the production default: the extracted problem keys include ordinary words (`makan`, `masuk`, `dapat`, `jadi`, `satu`, …) because patterns like "untuk mengusir X" capture whatever X is, so under `both` a query such as "saya lapar mau makan" (correctly low-confidence with `hand`) confidently returns *brongsong*, and "lampu tidak bisa masuk fitting" ranks *gabion* first. Filtering keys to genuine problem words (e.g. adjectives/pest nouns) is the obvious next step.
 
 ## Evaluation
 
