@@ -3,6 +3,7 @@ import sys
 from functools import lru_cache
 
 from app import config
+from app.nlp.stem import get_stemmer
 
 
 def _entry_terms(entry: dict | list) -> tuple[list[str], list[str]]:
@@ -40,7 +41,23 @@ def load_problem_actions() -> dict:
     return mapping
 
 
-def expand(text: str) -> tuple[str, list[str], list[str]]:
+@lru_cache(maxsize=1)
+def load_auto_links() -> dict[str, list[dict]]:
+    path = config.AUTO_LINKS_PATH
+    if not path.is_file():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(payload, dict) and "links" in payload:
+        return payload["links"]
+    return payload
+
+
+def clear_expand_caches() -> None:
+    load_problem_actions.cache_clear()
+    load_auto_links.cache_clear()
+
+
+def _hand_expand(text: str) -> tuple[list[str], list[str]]:
     mapping = load_problem_actions()
     expanded_terms: list[str] = []
     item_terms: list[str] = []
@@ -69,6 +86,75 @@ def expand(text: str) -> tuple[str, list[str], list[str]]:
                 if term not in seen_items:
                     seen_items.add(term)
                     item_terms.append(term)
+    return expanded_terms, item_terms
+
+
+def _auto_expand(text: str) -> tuple[list[str], list[str]]:
+    links = load_auto_links()
+    if not links:
+        return [], []
+    stemmer = get_stemmer()
+    expanded_terms: list[str] = []
+    item_terms: list[str] = []
+    seen: set[str] = set()
+    seen_items: set[str] = set()
+    cap = int(getattr(config, "AUTO_LINK_CAP", 6))
+
+    for token in text.split():
+        keys = [token, stemmer.stem(token) or token]
+        candidates: list[dict] = []
+        seen_words: set[str] = set()
+        for key in keys:
+            for row in links.get(key) or []:
+                word = row.get("word")
+                if not word or word in seen_words:
+                    continue
+                seen_words.add(word)
+                candidates.append(row)
+        candidates.sort(key=lambda r: (-int(r.get("support") or 0), r.get("source") or "", r["word"]))
+        for row in candidates[:cap]:
+            word = row["word"]
+            if word not in seen:
+                seen.add(word)
+                expanded_terms.append(word)
+            if word not in seen_items:
+                seen_items.add(word)
+                item_terms.append(word)
+    return expanded_terms, item_terms
+
+
+def expand(text: str) -> tuple[str, list[str], list[str]]:
+    source = (config.EXPANSION_SOURCE or "hand").lower()
+    expanded_terms: list[str] = []
+    item_terms: list[str] = []
+    seen: set[str] = set()
+    seen_items: set[str] = set()
+
+    hand_terms: list[str] = []
+    hand_items: list[str] = []
+    auto_terms: list[str] = []
+    auto_items: list[str] = []
+    if source in ("hand", "both"):
+        hand_terms, hand_items = _hand_expand(text)
+    if source == "auto":
+        auto_terms, auto_items = _auto_expand(text)
+    elif source == "both":
+        # auto only fills gaps when the hand map did not fire (avoids flooding DEV)
+        if hand_terms:
+            auto_terms, auto_items = [], []
+        else:
+            auto_terms, auto_items = _auto_expand(text)
+
+    for terms, items in ((hand_terms, hand_items), (auto_terms, auto_items)):
+        for term in terms:
+            if term not in seen:
+                seen.add(term)
+                expanded_terms.append(term)
+        for term in items:
+            if term not in seen_items:
+                seen_items.add(term)
+                item_terms.append(term)
+
     if not expanded_terms:
         return text, [], []
     return f"{text} {' '.join(expanded_terms)}", expanded_terms, item_terms

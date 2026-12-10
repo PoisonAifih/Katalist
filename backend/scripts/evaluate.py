@@ -1,4 +1,4 @@
-"""Evaluate retrieval: Top-1 / Top-5 / MRR for 6 method×expand rows."""
+"""Evaluate retrieval: Top-1 / Top-5 / MRR for 6 method×expand rows + expansion-source ablations."""
 
 from __future__ import annotations
 
@@ -13,11 +13,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app import config
+from app.nlp.expand import clear_expand_caches
 from app.nlp.ranker import load_index, search
 
 EVAL_PATH = ROOT / "tests" / "eval_set.jsonl"
 REPORT_PATH = ROOT / "reports" / "eval.md"
 METHODS = ("tfidf", "embedding", "hybrid")
+SOURCES = ("hand", "auto", "both")
 
 
 def load_eval(path: Path) -> list[dict]:
@@ -72,18 +74,35 @@ def metrics_for(rows: list[dict], method: str, expand_query: bool, top_k: int = 
     }
 
 
-def format_table(title: str, results: list[dict]) -> str:
+def format_table(title: str, results: list[dict], cols: tuple[str, ...] | None = None) -> str:
+    cols = cols or ("method", "expand", "n", "Top-1", "Top-5", "MRR")
     lines = [
         f"## {title}",
         "",
-        "| method | expand | n | Top-1 | Top-5 | MRR |",
-        "|---|---|---:|---:|---:|---:|",
+        "| " + " | ".join(cols) + " |",
+        "|" + "|".join("---" if c.lower() in {"method", "expand", "source"} else "---:" for c in cols) + "|",
     ]
     for row in results:
-        lines.append(
-            f"| {row['method']} | {row['expand']} | {row['n']} | "
-            f"{row['top1']:.3f} | {row['top5']:.3f} | {row['mrr']:.3f} |"
-        )
+        cells = []
+        for c in cols:
+            key = c.lower().replace("-", "")
+            if c == "Top-1":
+                cells.append(f"{row['top1']:.3f}")
+            elif c == "Top-5":
+                cells.append(f"{row['top5']:.3f}")
+            elif c == "MRR":
+                cells.append(f"{row['mrr']:.3f}")
+            elif c == "n":
+                cells.append(str(row["n"]))
+            elif c == "method":
+                cells.append(row["method"])
+            elif c == "expand":
+                cells.append(row["expand"])
+            elif c == "source":
+                cells.append(row["source"])
+            else:
+                cells.append(str(row.get(key, "")))
+        lines.append("| " + " | ".join(cells) + " |")
     lines.append("")
     return "\n".join(lines)
 
@@ -104,11 +123,42 @@ def run_split(rows: list[dict], split: str) -> list[dict]:
     return out
 
 
+def run_source_ablation(rows: list[dict], split: str) -> list[dict]:
+    subset = [r for r in rows if r.get("split", "dev") == split]
+    out = []
+    original = config.EXPANSION_SOURCE
+    try:
+        for source in SOURCES:
+            config.EXPANSION_SOURCE = source
+            clear_expand_caches()
+            m = metrics_for(subset, "hybrid", True)
+            out.append({"source": source, "method": "hybrid", "expand": "on", **m})
+    finally:
+        config.EXPANSION_SOURCE = original
+        clear_expand_caches()
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--eval", type=Path, default=EVAL_PATH)
     parser.add_argument("--out", type=Path, default=REPORT_PATH)
+    parser.add_argument(
+        "--expansion-source",
+        choices=SOURCES,
+        default=None,
+        help="Override config.EXPANSION_SOURCE for the default 6-row tables",
+    )
+    parser.add_argument(
+        "--sources",
+        action="store_true",
+        help="Also report hybrid+expand for hand/auto/both on every split",
+    )
     args = parser.parse_args()
+
+    if args.expansion_source:
+        config.EXPANSION_SOURCE = args.expansion_source
+        clear_expand_caches()
 
     index = load_index()
     rows = load_eval(args.eval)
@@ -128,15 +178,29 @@ def main() -> None:
         + ", ".join(f"{k}={v}" for k, v in sorted(by_split.items()))
         + ").",
         "",
+        f"EXPANSION_SOURCE={config.EXPANSION_SOURCE}",
+        "",
         "Index loaded once; metrics = Top-1 / Top-5 / MRR.",
         "",
     ]
     all_tables: dict[str, list[dict]] = {}
-    splits = sorted({r.get("split", "dev") for r in rows}, key=lambda s: {"dev": 0, "test": 1, "test2": 2}.get(s, 9))
+    split_order = {"dev": 0, "test": 1, "test2": 2, "test3": 3}
+    splits = sorted({r.get("split", "dev") for r in rows}, key=lambda s: split_order.get(s, 9))
     for split in splits:
         table = run_split(rows, split)
         all_tables[split] = table
         parts.append(format_table(f"Split: {split}", table))
+
+    parts.append("## Expansion source (hybrid + expand)\n")
+    for split in splits:
+        source_table = run_source_ablation(rows, split)
+        parts.append(
+            format_table(
+                f"Sources: {split}",
+                source_table,
+                cols=("source", "n", "Top-1", "Top-5", "MRR"),
+            )
+        )
 
     # acceptance check: hybrid+expand Top-5 vs tfidf no-expand
     for split, table in all_tables.items():

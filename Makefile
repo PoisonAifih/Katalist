@@ -7,6 +7,8 @@ setup:
 data:
 	cd backend && uv run python scripts/download_kbbi.py
 	cd backend && uv run python scripts/build_senses.py
+	cd backend && uv run python scripts/build_antonyms.py
+	cd backend && uv run python scripts/build_auto_links.py
 	cd backend && uv run python scripts/build_index.py
 
 eval:

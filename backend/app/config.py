@@ -10,8 +10,12 @@ INDEX_DIR = ROOT / "data" / "index"
 DB_PATH = ROOT / "data" / "cariin.db"
 SLANG_PATH = ROOT / "resources" / "slang.json"
 PROBLEM_ACTIONS_PATH = ROOT / "resources" / "problem_actions.json"
+AUTO_LINKS_PATH = ROOT / "data" / "processed" / "auto_links.json"
 SEED_PATH = ROOT / "resources" / "seed_items.txt"
 CONTEXT_WORDS_PATH = ROOT / "resources" / "context_words.txt"
+# hand | auto | both — default hand unless both wins on DEV
+EXPANSION_SOURCE = os.environ.get("EXPANSION_SOURCE", "hand")
+AUTO_LINK_CAP = 6
 CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
