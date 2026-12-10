@@ -42,6 +42,7 @@ export default function App() {
   const [ui, setUi] = useState<UiState>('empty')
   const [response, setResponse] = useState<SearchResponse | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
+  const [showGuesses, setShowGuesses] = useState(false)
 
   const runSearch = useCallback(
     async (q: string) => {
@@ -50,6 +51,7 @@ export default function App() {
       setQuery(trimmed)
       setUi('loading')
       setErrorMsg('')
+      setShowGuesses(false)
       try {
         const res = await search(trimmed, method, 5)
         setResponse(res)
@@ -206,7 +208,9 @@ export default function App() {
 
           {ui === 'no_results' && response && (
             <div className="space-y-4">
-              {response.low_confidence && <LowConfidenceBanner />}
+              {response.low_confidence && (
+                <LowConfidenceBanner query={response.query} normalized={response.normalized} />
+              )}
               <p className="text-center text-sm text-[var(--muted)]">
                 Tidak ada hasil. Coba jelaskan masalahnya lebih detail.
               </p>
@@ -215,7 +219,9 @@ export default function App() {
 
           {ui === 'ready' && response && (
             <div className="space-y-5">
-              {response.low_confidence && <LowConfidenceBanner />}
+              {response.low_confidence && (
+                <LowConfidenceBanner query={response.query} normalized={response.normalized} />
+              )}
 
               {devMode && (
                 <div
@@ -235,16 +241,26 @@ export default function App() {
                 </div>
               )}
 
-              {response.results.map((r, i) => (
-                <ResultCard
-                  key={r.word}
-                  result={r}
-                  query={response.query}
-                  highlightTermsList={highlightList}
-                  showScores={devMode}
-                  index={i}
-                />
-              ))}
+              {response.low_confidence && !devMode && !showGuesses ? (
+                <button
+                  type="button"
+                  onClick={() => setShowGuesses(true)}
+                  className="mx-auto block text-sm text-[var(--denim)] underline hover:text-[var(--ink)]"
+                >
+                  lihat tebakan kami
+                </button>
+              ) : (
+                response.results.map((r, i) => (
+                  <ResultCard
+                    key={r.word}
+                    result={r}
+                    query={response.query}
+                    highlightTermsList={highlightList}
+                    showScores={devMode}
+                    index={i}
+                  />
+                ))
+              )}
             </div>
           )}
         </main>
