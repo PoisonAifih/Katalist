@@ -111,9 +111,13 @@ def _match_terms(
 def _headword_bonus(word: str, match_terms: set[str]) -> float:
     if not match_terms:
         return 0.0
-    first = word.split()[0] if word else ""
-    if word in match_terms or first in match_terms:
+    if word in match_terms:
         return config.HEADWORD_MATCH_BONUS
+    # Compounds sharing only the first word ("lem kayu" for "lem") get half, so
+    # one item term doesn't crowd the top 5 with its whole family.
+    first = word.split()[0] if word else ""
+    if first in match_terms:
+        return config.HEADWORD_MATCH_BONUS * config.COMPOUND_BONUS_FACTOR
     return 0.0
 
 

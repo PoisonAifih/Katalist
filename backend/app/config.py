@@ -33,6 +33,7 @@ TOP_K = 5
 # M3 ablations (kept after DEV measurement)
 USE_HEADWORD_MATCH = True
 HEADWORD_MATCH_BONUS = 0.25
+COMPOUND_BONUS_FACTOR = 0.0  # ablation: 1.0 / 0.5 / 0.0 -> 0.0 best on dev (MRR 0.825/0.829/0.841)
 USE_GENERIC_PENALTY = True
 GENERIC_PENALTY = 0.05
 GENERIC_DEF_MAX_TOKENS = 6
