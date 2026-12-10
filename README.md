@@ -42,7 +42,7 @@ flowchart LR
 
 ## Evaluation
 
-From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 was written before the problem map was extended so its lift measures coverage, not label leakage.
+From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 was written before the problem map was extended, but the new map entries were then added with those problems in view, so its lift shows the coverage fix works — not that the map generalizes to problems nobody has written down yet.
 
 ### Split: dev
 
