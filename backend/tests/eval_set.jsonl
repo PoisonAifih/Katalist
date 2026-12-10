@@ -73,3 +73,23 @@
 {"query": "kaca berembun", "answers": ["pembersih kaca"], "split": "test2"}
 {"query": "tanaman layu", "answers": ["pupuk"], "split": "test2"}
 {"query": "kabel putus", "answers": ["isolasi", "selotip", "lakban"], "split": "test2"}
+{"query": "mata pisau tumpul", "answers": ["batu asah", "asahan", "canai", "gerinda", "kikir", "pengasah"], "split": "test3"}
+{"query": "furnitur kayu kusam", "answers": ["cat", "pelitur", "pernis", "pengilap", "vernis"], "split": "test3"}
+{"query": "lemari pakaian bau", "answers": ["pewangi", "pengharum", "kapur barus", "kamper"], "split": "test3"}
+{"query": "ruangan panas sekali", "answers": ["kipas", "pendingin", "penyejuk"], "split": "test3"}
+{"query": "sekrup longgar", "answers": ["obeng", "kunci pas", "pengencang"], "split": "test3"}
+{"query": "koridor gelap", "answers": ["lampu", "senter"], "split": "test3"}
+{"query": "pagar besi berkarat", "answers": ["ampelas", "cat", "WD-40", "seng"], "split": "test3"}
+{"query": "ubin licin", "answers": ["keset"], "split": "test3"}
+{"query": "ada kecoak", "answers": ["insektisida"], "split": "test3"}
+{"query": "banyak lalat", "answers": ["cemara", "insektisida"], "split": "test3"}
+{"query": "ngengat di lemari", "answers": ["kapur barus", "kamper", "naftalena"], "split": "test3"}
+{"query": "rayap di kayu", "answers": ["termitisida"], "split": "test3"}
+{"query": "kutu di kasur", "answers": ["pasta", "insektisida"], "split": "test3"}
+{"query": "banyak kecoa di dapur", "answers": ["insektisida"], "split": "test3"}
+{"query": "meja berdebu", "answers": ["kemoceng"], "split": "test3"}
+{"query": "kehujanan di jalan", "answers": ["payung"], "split": "test3"}
+{"query": "lantai basah", "answers": ["keset", "pel"], "split": "test3"}
+{"query": "pakaian pengap", "answers": ["pewangi", "pengharum", "kapur barus"], "split": "test3"}
+{"query": "piring lengket", "answers": ["sabun", "detergen", "pembersih"], "split": "test3"}
+{"query": "lantai becek", "answers": ["keset", "pel"], "split": "test3"}
