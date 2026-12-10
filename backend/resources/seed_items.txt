@@ -128,11 +128,23 @@ spons
 pemutih
 karbol
 kamper
+kapur barus
 pewangi
 pengharum
+obat nyamuk
+perangkap tikus
+racun tikus
+kapur semut
+pembersih kaca
 sampo
 odol
 semprot
+oli
+pelumas
+batu asah
+asahan
+peniti
+lem kain
 
 # listrik
 lampu

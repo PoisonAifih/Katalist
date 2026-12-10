@@ -53,3 +53,23 @@
 {"query": "lem buat pipa PVC", "answers": ["lem pipa", "lem"], "split": "test"}
 {"query": "the wooden table looks dull", "answers": ["pelitur", "pernis", "vernis", "cat"], "split": "test"}
 {"query": "clogged bathroom drain", "answers": ["penyedot wc", "soda api", "penyedot", "pompa", "sumbat"], "split": "test"}
+{"query": "baju robek", "answers": ["jarum", "benang", "peniti", "lem kain"], "split": "test2"}
+{"query": "celana sobek", "answers": ["jarum", "benang", "peniti", "lem kain"], "split": "test2"}
+{"query": "kaos bolong", "answers": ["jarum", "benang", "peniti", "lem kain"], "split": "test2"}
+{"query": "sepatu jebol", "answers": ["lem kain", "lem", "jarum", "benang"], "split": "test2"}
+{"query": "pisau tumpul", "answers": ["batu asah", "asahan", "canai", "gerinda"], "split": "test2"}
+{"query": "gunting tumpul", "answers": ["batu asah", "asahan", "canai", "gerinda"], "split": "test2"}
+{"query": "engsel pintu bunyi", "answers": ["pelumas", "oli", "WD-40"], "split": "test2"}
+{"query": "engsel pintu decit", "answers": ["pelumas", "oli", "WD-40"], "split": "test2"}
+{"query": "rantai sepeda seret", "answers": ["pelumas", "oli", "WD-40"], "split": "test2"}
+{"query": "resleting macet", "answers": ["pelumas", "oli", "WD-40"], "split": "test2"}
+{"query": "kamar bau apek", "answers": ["pewangi", "pengharum", "kapur barus", "kamper"], "split": "test2"}
+{"query": "lemari bau", "answers": ["pewangi", "pengharum", "kapur barus", "kamper"], "split": "test2"}
+{"query": "banyak nyamuk", "answers": ["obat nyamuk"], "split": "test2"}
+{"query": "ada tikus", "answers": ["perangkap tikus", "racun tikus", "jepretan"], "split": "test2"}
+{"query": "semut di dapur", "answers": ["kapur semut"], "split": "test2"}
+{"query": "lantai licin", "answers": ["keset"], "split": "test2"}
+{"query": "kaca buram", "answers": ["pembersih kaca"], "split": "test2"}
+{"query": "kaca berembun", "answers": ["pembersih kaca"], "split": "test2"}
+{"query": "tanaman layu", "answers": ["pupuk"], "split": "test2"}
+{"query": "kabel putus", "answers": ["isolasi", "selotip", "lakban"], "split": "test2"}

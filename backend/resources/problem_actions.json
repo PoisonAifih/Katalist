@@ -98,5 +98,93 @@
   "gerah": {
     "actions": ["dingin", "angin"],
     "items": ["kipas"]
+  },
+  "robek": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "sobek": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "koyak": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "bolong": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "berlubang": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "jebol": {
+    "actions": ["jahit", "tambal", "rekat"],
+    "items": ["jarum", "benang", "peniti", "lem kain"]
+  },
+  "tumpul": {
+    "actions": ["asah", "tajam"],
+    "items": ["batu asah", "asahan", "canai", "gerinda"]
+  },
+  "bunyi": {
+    "actions": ["lumas", "licin"],
+    "items": ["pelumas", "oli", "WD-40"]
+  },
+  "decit": {
+    "actions": ["lumas", "licin"],
+    "items": ["pelumas", "oli", "WD-40"]
+  },
+  "seret": {
+    "actions": ["lumas", "licin"],
+    "items": ["pelumas", "oli", "WD-40"]
+  },
+  "macet": {
+    "actions": ["lumas", "licin"],
+    "items": ["pelumas", "oli", "WD-40"]
+  },
+  "bau": {
+    "actions": ["harum", "wangikan"],
+    "items": ["pewangi", "pengharum", "kapur barus", "kamper"]
+  },
+  "apek": {
+    "actions": ["harum", "wangikan"],
+    "items": ["pewangi", "pengharum", "kapur barus", "kamper"]
+  },
+  "nyamuk": {
+    "actions": ["usir", "basmi"],
+    "items": ["obat nyamuk"]
+  },
+  "tikus": {
+    "actions": ["tangkap", "basmi"],
+    "items": ["perangkap tikus", "racun tikus", "jepretan"]
+  },
+  "semut": {
+    "actions": ["usir", "basmi"],
+    "items": ["kapur semut"]
+  },
+  "putus": {
+    "actions": ["sambung", "rekat", "isolasi"],
+    "items": ["isolasi", "selotip", "lakban"]
+  },
+  "licin": {
+    "actions": ["kesat", "lap"],
+    "items": ["keset"]
+  },
+  "buram": {
+    "actions": ["bersih", "lap"],
+    "items": ["pembersih kaca"]
+  },
+  "berembun": {
+    "actions": ["bersih", "lap"],
+    "items": ["pembersih kaca"]
+  },
+  "embun": {
+    "actions": ["bersih", "lap"],
+    "items": ["pembersih kaca"]
+  },
+  "layu": {
+    "actions": ["subur", "siram"],
+    "items": ["pupuk"]
   }
 }

@@ -14,12 +14,13 @@ from app.kbbi_parser import FUNCTION_RE
 from app.nlp.embed_index import encode_texts, load_embeddings, load_model, score_embeddings
 from app.nlp.expand import expand
 from app.nlp.normalize import normalize
-from app.nlp.stem import stem_text
+from app.nlp.stem import get_stemmer, get_stopwords, stem_text
 from app.nlp.tfidf_index import load_tfidf, score_tfidf
 
 GENERIC_PREFIX_RE = re.compile(r"^(peny|peng|pem|pen|per|pe)", re.I)
 GENERIC_DEF_RE = re.compile(r"\b(alat|barang|benda)\s+untuk\b", re.I)
 PERSON_SENSE_RE = re.compile(r"\b(tukang|jagoan|orang|pekerja)\b", re.I)
+CAUSE_TOOL_RE = re.compile(r"\b(alat|benda|barang)\s+untuk\s+(me[a-z]+)\b", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -116,6 +117,32 @@ def _headword_bonus(word: str, match_terms: set[str]) -> float:
     return 0.0
 
 
+def _query_stems(normalized: str) -> set[str]:
+    stemmer = get_stemmer()
+    stopwords = get_stopwords()
+    stems: set[str] = set()
+    for token in normalized.split():
+        if token in stopwords:
+            continue
+        stemmed = stemmer.stem(token)
+        if stemmed and stemmed not in stopwords:
+            stems.add(stemmed)
+    return stems
+
+
+def _cause_not_cure_hit(definition: str, query_stems: set[str]) -> bool:
+    # "alat|benda untuk me<X>" where X stems to a query problem word (robek→merobek).
+    # "agar tidak bocor" does not match this pattern.
+    if not definition or not query_stems:
+        return False
+    stemmer = get_stemmer()
+    for match in CAUSE_TOOL_RE.finditer(definition):
+        verb_stem = stemmer.stem(match.group(2))
+        if verb_stem in query_stems:
+            return True
+    return False
+
+
 def _function_sense(sense: dict) -> bool:
     return FUNCTION_RE.search(sense.get("definition") or "") is not None
 
@@ -203,6 +230,7 @@ def search(
         else set()
     )
     seed = index["seed"]
+    query_stems = _query_stems(normalized) if config.USE_CAUSE_NOT_CURE else set()
 
     # word score may include headword bonus; matched_sense picks best eligible sense
     best_score: dict[str, float] = {}
@@ -210,6 +238,8 @@ def search(
     for i, sense in enumerate(index["senses"]):
         word = sense["word"]
         base = float(scores[i])
+        if query_stems and _cause_not_cure_hit(sense.get("definition") or "", query_stems):
+            base -= config.CAUSE_NOT_CURE_PENALTY
         word_score = base + (_headword_bonus(word, match_terms) if match_terms else 0.0)
         if word not in best_score or word_score > best_score[word]:
             best_score[word] = word_score

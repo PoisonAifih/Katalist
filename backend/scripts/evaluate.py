@@ -132,7 +132,8 @@ def main() -> None:
         "",
     ]
     all_tables: dict[str, list[dict]] = {}
-    for split in ("dev", "test"):
+    splits = sorted({r.get("split", "dev") for r in rows}, key=lambda s: {"dev": 0, "test": 1, "test2": 2}.get(s, 9))
+    for split in splits:
         table = run_split(rows, split)
         all_tables[split] = table
         parts.append(format_table(f"Split: {split}", table))

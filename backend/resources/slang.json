@@ -12,6 +12,8 @@
   "bikin": "buat",
   "blm": "belum",
   "belom": "belum",
+  "berembun": "embun",
+  "berlubang": "bolong",
   "bnr": "benar",
   "bnyk": "banyak",
   "bs": "bisa",
@@ -59,10 +61,12 @@
   "kalo": "kalau",
   "karna": "karena",
   "kayak": "seperti",
+  "kegunting": "terpotong",
   "kl": "kalau",
   "km": "kamu",
   "knapa": "kenapa",
   "knp": "kenapa",
+  "koyak": "robek",
   "krg": "kurang",
   "krn": "karena",
   "ky": "seperti",
@@ -104,6 +108,7 @@
   "skrg": "sekarang",
   "sm": "sama",
   "sma": "sama",
+  "sobek": "robek",
   "spt": "seperti",
   "spy": "supaya",
   "sy": "saya",
@@ -125,3 +130,4 @@
   "wood": "kayu",
   "yg": "yang"
 }
+

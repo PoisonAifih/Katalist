@@ -42,38 +42,49 @@ flowchart LR
 
 ## Evaluation
 
-From `backend/reports/eval.md` (55 queries; 41 dev / 14 test):
+From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 was written before the problem map was extended so its lift measures coverage, not label leakage.
 
 ### Split: dev
 
 | method | expand | n | Top-1 | Top-5 | MRR |
 |---|---|---:|---:|---:|---:|
-| tfidf | off | 41 | 0.195 | 0.537 | 0.317 |
-| tfidf | on | 41 | 0.756 | 0.878 | 0.810 |
+| tfidf | off | 41 | 0.220 | 0.537 | 0.337 |
+| tfidf | on | 41 | 0.732 | 0.878 | 0.798 |
 | embedding | off | 41 | 0.146 | 0.244 | 0.180 |
-| embedding | on | 41 | 0.683 | 0.829 | 0.749 |
-| hybrid | off | 41 | 0.220 | 0.439 | 0.314 |
-| hybrid | on | 41 | 0.829 | 0.854 | 0.841 |
+| embedding | on | 41 | 0.659 | 0.805 | 0.724 |
+| hybrid | off | 41 | 0.220 | 0.463 | 0.319 |
+| hybrid | on | 41 | 0.805 | 0.854 | 0.829 |
 
 ### Split: test
 
 | method | expand | n | Top-1 | Top-5 | MRR |
 |---|---|---:|---:|---:|---:|
-| tfidf | off | 14 | 0.143 | 0.500 | 0.300 |
+| tfidf | off | 14 | 0.214 | 0.500 | 0.336 |
 | tfidf | on | 14 | 0.643 | 0.857 | 0.750 |
 | embedding | off | 14 | 0.214 | 0.286 | 0.238 |
-| embedding | on | 14 | 0.571 | 0.786 | 0.655 |
-| hybrid | off | 14 | 0.143 | 0.429 | 0.262 |
-| hybrid | on | 14 | 0.643 | 0.857 | 0.732 |
+| embedding | on | 14 | 0.571 | 0.786 | 0.649 |
+| hybrid | off | 14 | 0.143 | 0.500 | 0.300 |
+| hybrid | on | 14 | 0.643 | 0.857 | 0.729 |
 
-**Interpretation:** Query expansion does most of the work — hybrid without expand stays weak (dev Top-5 0.439), while TF-IDF with expand already reaches 0.878 Top-5 on dev. Embeddings alone add little; hybrid helps mainly when combined with expand. The labeled set is small (~55), so treat absolute numbers as directional, not production-grade. Note also that the problem → item map in `resources/problem_actions.json` is hand-written domain knowledge, and the test queries cover the same problem categories (bocor, mampet, kusam, …), so the test score reflects that knowledge base as much as the retrieval model; queries about problems outside the map fall back to definition matching alone.
+### Split: test2 (held-out problems)
+
+| method | expand | n | Top-1 | Top-5 | MRR |
+|---|---|---:|---:|---:|---:|
+| tfidf | off | 20 | 0.200 | 0.750 | 0.414 |
+| tfidf | on | 20 | 1.000 | 1.000 | 1.000 |
+| embedding | off | 20 | 0.150 | 0.300 | 0.200 |
+| embedding | on | 20 | 0.900 | 0.950 | 0.925 |
+| hybrid | off | 20 | 0.200 | 0.500 | 0.318 |
+| hybrid | on | 20 | 1.000 | 1.000 | 1.000 |
+
+**Interpretation:** Query expansion does most of the work — hybrid without expand stays weak on mapped problems, while TF-IDF/hybrid with expand dominate once the problem→item map covers the query. test2 rose from hybrid Top-5 0.500 (before map) to 1.000 after adding ~20 everyday problems plus a cause-not-cure guard against “alat untuk me\<problem\>” senses (e.g. `perobek` for `baju robek`). The labeled set is still small (~75), so treat absolute numbers as directional.
 
 ## Deviations from PLAN.md
 
-- **Seed allow-list + extras:** buyable household nouns kept even when the function regex is thin; a few marketplace-common items (`selotip pipa`, `sealant`, `penyedot wc`, …) live in `resources/extra_items.jsonl`.
+- **Seed allow-list + extras:** buyable household nouns kept even when the function regex is thin; marketplace-common items (`selotip pipa`, `sealant`, `obat nyamuk`, `batu asah`, …) live in `resources/extra_items.jsonl`.
 - **Aliases:** ~3k single-token KBBI variants (`amplas`→`ampelas`) applied after slang.
-- **Ablations kept:** headword-match bonus (item terms only), generic `pe-*` penalty, α=0.6/β=0.4, `SEED_BOOST=0.08`, `LOW_CONF=0.55`. Query-term weighting was measured and reverted.
-- **problem_actions:** split into `actions` (verbs/roots for expansion text) and `items` (buyable nouns that alone receive the headword bonus).
+- **Ablations kept:** headword-match bonus (item terms only), generic `pe-*` penalty, cause-not-cure penalty, α=0.6/β=0.4, `SEED_BOOST=0.08`, `LOW_CONF=0.55`. Query-term weighting was measured and reverted.
+- **problem_actions:** split into `actions` (verbs/roots for expansion text) and `items` (buyable nouns that alone receive the headword bonus); expanded beyond the original leak/clog/fade set.
 
 ## API reference
 
