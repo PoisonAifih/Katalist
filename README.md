@@ -38,11 +38,31 @@ flowchart LR
 
 **Query path:** slang/alias normalize → problem→action/item expansion → stemmed TF-IDF and/or multilingual MiniLM embeddings → hybrid score with small boosts → top headwords → marketplace deep links.
 
-**Data pipeline:** `scripts/download_kbbi.py` (only network step) → `build_senses.py` (filter noun/function senses + extras) → `build_index.py` (aliases, compounds, TF-IDF, embeddings under `backend/data/`, gitignored).
+**Data pipeline:** `scripts/download_kbbi.py` (only network step) → `build_senses.py` (filter noun/function senses + extras) → `build_antonyms.py` / `build_auto_links.py` (offline auto problem→item links) → `build_index.py` (aliases, compounds, TF-IDF, embeddings under `backend/data/`, gitignored).
+
+### Automatic links
+
+KBBI definitions already hint at fixes. At build time we extract two kinds of problem→item links into `data/processed/auto_links.json` (gitignored; rebuild with `make data`):
+
+1. **Antonym bridge** — purpose clauses (`untuk` / `dipakai untuk` / `agar` / …) yield a verb; morphology+Sastrawi maps `menajamkan`→`tajam`, `mengasah`→`asah`. If that root is an antonym/fix stem of problem *P* (from OMW-id via English antonymy, union a ≤60-pair reviewed list in `resources/antonyms.json`), link *P*→headword (`source=antonym`). Stoplist surface verbs like `menerangkan` / `menutup` / `melancarkan`.
+2. **Definition patterns** — `agar tidak X`, `untuk mengusir X`, `pembasmi X`, … (`source=pattern`).
+
+Query expansion reads `EXPANSION_SOURCE=hand|auto|both` (default **hand**). `auto` looks up each query token’s stem in `auto_links` (cap 6 items/problem, ranked by support). `both` uses the hand map when it fires, else auto (so unmapped pests/states can still expand without flooding mapped queries).
+
+| source | split | Top-1 | Top-5 | MRR |
+|---|---|---:|---:|---:|
+| hand | dev | 0.829 | 0.854 | 0.841 |
+| auto | dev | 0.317 | 0.561 | 0.394 |
+| both | dev | 0.829 | 0.854 | 0.841 |
+| hand | test3 | 0.450 | 0.550 | 0.500 |
+| auto | test3 | 0.400 | 0.550 | 0.467 |
+| both | test3 | 0.550 | 0.650 | 0.592 |
+
+**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV.
 
 ## Evaluation
 
-From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 was written before the problem map was extended, but the new map entries were then added with those problems in view, so its lift shows the coverage fix works — not that the map generalizes to problems nobody has written down yet.
+From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 test3). test2 was written before the problem map was extended; test3 is a fresh held-out mix of state problems, pests/events, and problems outside the hand map (authored before auto-link build).
 
 ### Split: dev
 
@@ -77,7 +97,18 @@ From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 
 | hybrid | off | 20 | 0.200 | 0.500 | 0.318 |
 | hybrid | on | 20 | 1.000 | 1.000 | 1.000 |
 
-**Interpretation:** Query expansion does most of the work — hybrid without expand stays weak on mapped problems, while TF-IDF/hybrid with expand dominate once the problem→item map covers the query. test2 rose from hybrid Top-5 0.500 (before map) to 1.000 after adding ~20 everyday problems plus a cause-not-cure guard against “alat untuk me\<problem\>” senses (e.g. `perobek` for `baju robek`). The labeled set is still small (~75), so treat absolute numbers as directional.
+### Split: test3 (held-out auto-link probe)
+
+| method | expand | n | Top-1 | Top-5 | MRR |
+|---|---|---:|---:|---:|---:|
+| tfidf | off | 20 | 0.050 | 0.500 | 0.263 |
+| tfidf | on | 20 | 0.450 | 0.650 | 0.537 |
+| embedding | off | 20 | 0.050 | 0.200 | 0.092 |
+| embedding | on | 20 | 0.350 | 0.450 | 0.379 |
+| hybrid | off | 20 | 0.100 | 0.350 | 0.225 |
+| hybrid | on | 20 | 0.450 | 0.550 | 0.500 |
+
+**Interpretation:** Query expansion still does most of the work on mapped problems. Auto links alone are weaker than the hand map (DEV hybrid Top-5 0.561 vs 0.854) but recover some unmapped test3 cases; `both` lifts test3 MRR 0.500→0.592 without changing DEV. Default stays `hand` because `both` does not beat hand on DEV. The labeled set is still small (~95), so treat absolute numbers as directional.
 
 ## Deviations from the original plan
 
@@ -85,6 +116,7 @@ From `backend/reports/eval.md` (75 queries; 41 dev / 14 test / 20 test2). test2 
 - **Aliases:** ~3k single-token KBBI variants (`amplas`→`ampelas`) applied after slang.
 - **Ablations kept:** headword-match bonus (item terms only), generic `pe-*` penalty, cause-not-cure penalty, α=0.6/β=0.4, `SEED_BOOST=0.08`, `LOW_CONF=0.55`. Query-term weighting was measured and reverted.
 - **problem_actions:** split into `actions` (verbs/roots for expansion text) and `items` (buyable nouns that alone receive the headword bonus); expanded beyond the original leak/clog/fade set.
+- **Automatic links:** OMW+reviewed antonym bridge and definition patterns; default expansion source remains `hand`.
 
 ## API reference
 
