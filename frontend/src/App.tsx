@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { isMockMode, search } from './api'
 import { About } from './components/About'
-import { BangDoodle, PaperMascot, SparkleDoodle } from './components/PaperMascot'
+import { BangDoodle, SparkleDoodle } from './components/Doodles'
 import { ExampleChips } from './components/ExampleChips'
 import { LowConfidenceBanner } from './components/LowConfidenceBanner'
 import { ResultCard } from './components/ResultCard'
@@ -96,7 +96,7 @@ export default function App() {
           aria-hidden="true"
         />
 
-        <header className="relative mb-8 grid items-center gap-6 lg:mb-10 lg:grid-cols-[1.15fr_0.85fr]">
+        <header className="relative mx-auto mb-8 max-w-3xl lg:mb-10">
           <div className="relative z-10">
             <div className="mb-3 flex items-center gap-2">
               <p className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
@@ -128,20 +128,6 @@ export default function App() {
               />
             </div>
           </div>
-
-          <div className="relative mx-auto hidden w-full max-w-[17rem] sm:block sm:max-w-[19rem] lg:max-w-none">
-            <div
-              className="scrap scrap-mustard torn absolute -top-3 -left-4 h-20 w-24 sm:h-24 sm:w-28"
-              style={{ transform: 'rotate(-18deg)' }}
-              aria-hidden="true"
-            />
-            <div
-              className="scrap scrap-denim torn absolute -right-2 bottom-4 h-16 w-20 sm:h-20 sm:w-24"
-              style={{ transform: 'rotate(14deg)' }}
-              aria-hidden="true"
-            />
-            <PaperMascot className="relative z-10 mx-auto h-auto w-full drop-shadow-[0_10px_18px_rgba(28,25,23,0.12)]" />
-          </div>
         </header>
 
         <main className="relative z-10 mx-auto flex max-w-3xl flex-col gap-6">
@@ -152,12 +138,6 @@ export default function App() {
               void runSearch(ex)
             }}
           />
-
-          {(ui === 'empty' || ui === 'loading') && (
-            <div className="mx-auto w-28 sm:hidden" aria-hidden={ui !== 'empty'}>
-              <PaperMascot className="h-auto w-full drop-shadow-[0_8px_14px_rgba(28,25,23,0.1)]" />
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--ink-soft)]">
