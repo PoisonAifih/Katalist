@@ -25,19 +25,6 @@ CAUSE_TOOL_RE = re.compile(r"\b(alat|benda|barang)\s+untuk\s+(me[a-z]+)\b", re.I
 
 
 @lru_cache(maxsize=1)
-def load_seed_words() -> set[str]:
-    path = config.SEED_PATH
-    if not path.is_file():
-        return set()
-    words = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        word = line.strip()
-        if word and not word.startswith("#"):
-            words.add(word)
-    return words
-
-
-@lru_cache(maxsize=1)
 def load_index():
     senses = []
     with config.SENSES_PATH.open(encoding="utf-8") as handle:
@@ -68,7 +55,6 @@ def load_index():
                 by_sense.setdefault(row["sense_id"], []).append(row)
     embeddings = load_embeddings(config.INDEX_DIR)
     model = load_model()
-    seed = load_seed_words()
     boosts = np.zeros(len(senses), dtype=np.float32)
     generic_mask = np.zeros(len(senses), dtype=bool)
     for i, sense in enumerate(senses):
@@ -78,8 +64,6 @@ def load_index():
             boost += config.FUNCTION_BOOST
         if sense.get("label") == "Tek":
             boost += config.TEK_BOOST
-        if sense.get("word") in seed:
-            boost += config.SEED_BOOST
         boosts[i] = boost
         word = sense.get("word") or ""
         first = word.split()[0] if word else ""
@@ -101,20 +85,19 @@ def load_index():
         "model": model,
         "boosts": boosts,
         "generic_mask": generic_mask,
-        "seed": seed,
+        "words": {sense["word"] for sense in senses},
     }
 
 
 def clear_index_cache() -> None:
     load_index.cache_clear()
-    load_seed_words.cache_clear()
 
 
-def _match_terms(normalized: str, expanded_terms: list[str], seed: set[str]) -> set[str]:
-    # headword bonus only for seed items the user typed, and only when no expansion fired
-    if expanded_terms:
+def _match_terms(normalized: str, expanded_terms: list[str], words: set[str]) -> set[str]:
+    # headword bonus only when the whole query is an indexed headword and no expansion fired
+    if expanded_terms or normalized not in words:
         return set()
-    return {tok for tok in normalized.split() if tok in seed}
+    return {normalized}
 
 
 def _headword_bonus(word: str, match_terms: set[str]) -> float:
@@ -158,14 +141,11 @@ def _function_sense(sense: dict) -> bool:
     return FUNCTION_RE.search(sense.get("definition") or "") is not None
 
 
-def _display_sense_key(sense: dict, base_score: float, seed: set[str]) -> tuple:
-    # prefer function-regex senses; demote colloquial person senses for seed words
+def _display_sense_key(sense: dict, base_score: float) -> tuple:
+    # prefer function-regex senses; demote colloquial person senses
     definition = sense.get("definition") or ""
-    func = _function_sense(sense)
-    seed_word = sense.get("word") in seed
     person = sense.get("label") == "cak" or bool(PERSON_SENSE_RE.search(definition))
-    eligible = func or (seed_word and not person)
-    return (1 if eligible else 0, 1 if func else 0, 0 if person else 1, base_score)
+    return (1 if _function_sense(sense) else 0, 0 if person else 1, base_score)
 
 
 def _embedding_scores(
@@ -248,11 +228,10 @@ def search(
         scores = scores - config.GENERIC_PENALTY * index["generic_mask"].astype(np.float64)
 
     match_terms = (
-        _match_terms(normalized, expanded_terms, index["seed"])
+        _match_terms(normalized, expanded_terms, index["words"])
         if config.USE_HEADWORD_MATCH
         else set()
     )
-    seed = index["seed"]
     query_stems = _query_stems(normalized) if config.USE_CAUSE_NOT_CURE else set()
 
     # word score may include headword bonus; matched_sense picks best eligible sense
@@ -266,7 +245,7 @@ def search(
         word_score = base + (_headword_bonus(word, match_terms) if match_terms else 0.0)
         if word not in best_score or word_score > best_score[word]:
             best_score[word] = word_score
-        display_key = _display_sense_key(sense, base, seed)
+        display_key = _display_sense_key(sense, base)
         prev = best_sense.get(word)
         if prev is None or display_key > prev[0]:
             best_sense[word] = (display_key, i)

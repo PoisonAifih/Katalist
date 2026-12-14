@@ -119,7 +119,9 @@ def is_cross_reference(definition: object) -> bool:
     return str(definition or "").lstrip().startswith("→")
 
 
-def filter_stage(sense: dict, seed: set[str] | None = None, *, strict: bool = False) -> str:
+def filter_stage(
+    sense: dict, seed: set[str] | None = None, *, strict: bool = False, agent: bool = False
+) -> str:
     if is_cross_reference(sense.get("definition")):
         return "dropped"
     if sense.get("pos") != "n":
@@ -131,7 +133,7 @@ def filter_stage(sense: dict, seed: set[str] | None = None, *, strict: bool = Fa
     if strict:
         kept = seeded and matches
     else:
-        kept = matches or seeded
+        kept = matches or agent or seeded
     if not kept:
         return "label"
     return "function"

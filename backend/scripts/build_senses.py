@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.kbbi_parser import assign_ids, filter_stage, is_cross_reference, parse_structured_row
+from app.nlp.solves import agent_item
 
 RAW_PATH = ROOT / "data" / "raw" / "kbbi.jsonl"
 OUT_PATH = ROOT / "data" / "processed" / "senses.jsonl"
@@ -69,7 +70,8 @@ def main() -> None:
     after_pos = after_label = after_function = 0
     kept = []
     for sense in senses:
-        stage = filter_stage(sense, seed, strict=args.strict)
+        agent = agent_item(sense["definition"], raw_words)
+        stage = filter_stage(sense, seed, strict=args.strict, agent=agent)
         if stage == "dropped":
             continue
         after_pos += 1

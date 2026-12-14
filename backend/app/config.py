@@ -24,12 +24,11 @@ CORS_ORIGINS = [
 
 ALPHA = 0.7
 BETA = 0.3
-GAMMA = 0.15
+GAMMA = 0.3
 SOLVES_QUERY_REPEAT = 6
 FUNCTION_BOOST = 0.05
 TEK_BOOST = 0.03
-SEED_BOOST = 0.08
-LOW_CONF = 0.45
+LOW_CONF = 0.5
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 TOP_K = 5
 

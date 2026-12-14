@@ -30,20 +30,7 @@ def load_context_words() -> list[str]:
 
 @lru_cache(maxsize=1)
 def load_buyable_words() -> set[str]:
-    words: set[str] = set()
-    if config.SEED_PATH.is_file():
-        for line in config.SEED_PATH.read_text(encoding="utf-8").splitlines():
-            word = line.strip()
-            if word and not word.startswith("#"):
-                words.add(word)
-    extra = config.ROOT / "resources" / "extra_items.jsonl"
-    if extra.is_file():
-        with extra.open(encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if line:
-                    words.add(json.loads(line)["word"])
-    return words
+    return load_sense_words()
 
 
 @lru_cache(maxsize=1)

@@ -6,6 +6,8 @@ from app import config
 
 @lru_cache(maxsize=1)
 def load_problem_actions() -> dict:
+    if not config.PROBLEM_ACTIONS_PATH.is_file():
+        return {}
     return json.loads(config.PROBLEM_ACTIONS_PATH.read_text(encoding="utf-8"))
 
 

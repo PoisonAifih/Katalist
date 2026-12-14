@@ -102,15 +102,6 @@
       "paku"
     ]
   },
-  "kendur": {
-    "actions": [
-      "kencang",
-      "kunci",
-      "ikat",
-      "baut",
-      "paku"
-    ]
-  },
   "kendor": {
     "actions": [
       "kencang",
@@ -222,12 +213,6 @@
       "rekat"
     ]
   },
-  "tumpul": {
-    "actions": [
-      "asah",
-      "tajam"
-    ]
-  },
   "bunyi": {
     "actions": [
       "lumas",
@@ -240,46 +225,16 @@
       "licin"
     ]
   },
-  "seret": {
-    "actions": [
-      "lumas",
-      "licin"
-    ]
-  },
   "macet": {
     "actions": [
       "lumas",
       "licin"
     ]
   },
-  "bau": {
-    "actions": [
-      "harum",
-      "wangikan"
-    ]
-  },
   "apek": {
     "actions": [
       "harum",
       "wangikan"
-    ]
-  },
-  "nyamuk": {
-    "actions": [
-      "usir",
-      "basmi"
-    ]
-  },
-  "tikus": {
-    "actions": [
-      "tangkap",
-      "basmi"
-    ]
-  },
-  "semut": {
-    "actions": [
-      "usir",
-      "basmi"
     ]
   },
   "putus": {
@@ -292,18 +247,6 @@
   "licin": {
     "actions": [
       "kesat",
-      "lap"
-    ]
-  },
-  "buram": {
-    "actions": [
-      "bersih",
-      "lap"
-    ]
-  },
-  "berembun": {
-    "actions": [
-      "bersih",
       "lap"
     ]
   },
