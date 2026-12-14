@@ -266,11 +266,13 @@ def search(
     # fallback, used when that answer is not confident (low score, or the top item does
     # not explicitly solve a problem named in the query).
     fallback = False
+    fallback_items: list[str] = []
     if config.USE_HAND_FALLBACK and best_score:
         top_word = max(best_score, key=best_score.get)
         confident = best_score[top_word] >= config.LOW_CONF and _solves_match(top_word)
         if not confident:
             items = _hand_fallback_items(normalized)
+            fallback_items = items
             for word in items:
                 if word in best_score:
                     best_score[word] += config.HAND_FALLBACK_BONUS
@@ -304,7 +306,9 @@ def search(
         "query": query,
         "normalized": normalized,
         "expanded_terms": expanded_terms,
-        "low_confidence": top_score < config.LOW_CONF,
+        # an answer the fallback list vouches for is not "unsure", even with a lower score
+        "low_confidence": top_score < config.LOW_CONF
+        and not (fallback and results and results[0]["word"] in fallback_items),
         "fallback": fallback,
         "results": results,
     }
