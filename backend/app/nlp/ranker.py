@@ -250,12 +250,39 @@ def search(
         if prev is None or display_key > prev[0]:
             best_sense[word] = (display_key, i)
 
+    # Only explain with problems this query is about; an item's full SOLVES list carries
+    # thesaurus noise (lampu "solves" beku, beloh, ... via opposites of terang).
+    query_terms = _query_stems(normalized) | set(normalized.split()) | set(expanded_terms)
+    by_sense = index.get("by_sense", {})
+
+    def _solves_match(word: str) -> bool:
+        sense_id = index["senses"][best_sense[word][1]]["id"]
+        return any(r.get("solves") and set(r["solves"].split()) & query_terms for r in by_sense.get(sense_id, []))
+
+    # Main logic: KBBI SOLVES/DOES + thesaurus opposites. The hand item list is only a
+    # fallback, used when that answer is not confident (low score, or the top item does
+    # not explicitly solve a problem named in the query).
+    fallback = False
+    if config.USE_HAND_FALLBACK and best_score:
+        top_word = max(best_score, key=best_score.get)
+        confident = best_score[top_word] >= config.LOW_CONF and _solves_match(top_word)
+        if not confident:
+            items = _hand_fallback_items(normalized)
+            for word in items:
+                if word in best_score:
+                    best_score[word] += config.HAND_FALLBACK_BONUS
+                    fallback = True
+
     ranked = sorted(best_score.items(), key=lambda item: item[1], reverse=True)[:top_k]
     results = []
     for word, score in ranked:
         idx = best_sense[word][1]
         sense = index["senses"][idx]
-        solves, does = explain_lists(index.get("by_sense", {}).get(sense["id"], []))
+        rows = [
+            r for r in index.get("by_sense", {}).get(sense["id"], [])
+            if not r.get("solves") or set(r["solves"].split()) & query_terms
+        ]
+        solves, does = explain_lists(rows)
         results.append(
             {
                 "word": word,
@@ -275,8 +302,29 @@ def search(
         "normalized": normalized,
         "expanded_terms": expanded_terms,
         "low_confidence": top_score < config.LOW_CONF,
+        "fallback": fallback,
         "results": results,
     }
+
+
+@lru_cache(maxsize=1)
+def _load_hand_fallback() -> dict[str, list[str]]:
+    path = config.HAND_FALLBACK_PATH
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _hand_fallback_items(normalized: str) -> list[str]:
+    mapping = _load_hand_fallback()
+    tokens = normalized.split()
+    keys = set(tokens) | {f"{a} {b}" for a, b in zip(tokens, tokens[1:])}
+    items: list[str] = []
+    for key in keys:
+        for word in mapping.get(key, []):
+            if word not in items:
+                items.append(word)
+    return items
 
 
 def _print_result(payload: dict) -> None:

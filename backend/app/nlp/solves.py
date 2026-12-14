@@ -152,12 +152,20 @@ def clean_problem(phrase: str, stemmer=None, stopwords: set[str] | None = None) 
     return " ".join(kept)
 
 
+# Event nouns that sit between the pattern and its real object:
+# "pencegah tumbuhnya jamur" -> jamur, "untuk mencegah terjadinya karat" -> karat.
+EVENT_FILLER = frozenset(
+    {"tumbuhnya", "timbulnya", "terjadinya", "adanya", "munculnya", "masuknya", "datangnya",
+     "berkembangnya", "berkembangbiaknya", "menyebarnya", "penyebaran", "pertumbuhan", "serangan"}
+)
+
+
 def _object_after(text: str) -> str:
     tokens = [t.lower() for t in TOKEN_RE.findall(text)]
     i = 0
     while i < len(tokens):
         tok = tokens[i]
-        if tok in {"atau", "dan"} or ME_VERB_RE.match(tok) or tok.startswith("di"):
+        if tok in {"atau", "dan"} or tok in EVENT_FILLER or ME_VERB_RE.match(tok) or tok.startswith("di"):
             i += 1
             continue
         break

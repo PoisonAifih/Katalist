@@ -29,6 +29,10 @@ SOLVES_QUERY_REPEAT = 6
 FUNCTION_BOOST = 0.05
 TEK_BOOST = 0.03
 LOW_CONF = 0.5
+# Hand-picked items per problem, used ONLY when the KBBI/thesaurus answer is not confident.
+USE_HAND_FALLBACK = os.environ.get("HAND_FALLBACK", "1") != "0"
+HAND_FALLBACK_BONUS = 0.25
+HAND_FALLBACK_PATH = ROOT / "resources" / "hand_fallback.json"
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 TOP_K = 5
 

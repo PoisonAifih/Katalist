@@ -1,0 +1,250 @@
+{
+  "bocor": [
+    "selotip pipa",
+    "sealant",
+    "lem",
+    "lakban"
+  ],
+  "rembes": [
+    "selotip pipa",
+    "sealant",
+    "lem",
+    "lakban"
+  ],
+  "tersumbat": [
+    "penyedot wc",
+    "soda api"
+  ],
+  "mampet": [
+    "penyedot wc",
+    "soda api"
+  ],
+  "kusam": [
+    "cat",
+    "pelitur",
+    "pernis"
+  ],
+  "pudar": [
+    "cat",
+    "pelitur",
+    "pernis"
+  ],
+  "lapuk": [
+    "cat",
+    "pelitur",
+    "pernis"
+  ],
+  "mengelupas": [
+    "cat",
+    "pelitur",
+    "pernis"
+  ],
+  "karat": [
+    "ampelas",
+    "cat"
+  ],
+  "karatan": [
+    "ampelas",
+    "cat"
+  ],
+  "longgar": [
+    "obeng"
+  ],
+  "goyang": [
+    "obeng"
+  ],
+  "copot": [
+    "obeng"
+  ],
+  "kendur": [
+    "obeng"
+  ],
+  "kendor": [
+    "obeng"
+  ],
+  "patah": [
+    "lem"
+  ],
+  "retak": [
+    "lem"
+  ],
+  "pecah": [
+    "lem"
+  ],
+  "kotor": [
+    "sikat",
+    "pembersih",
+    "pemutih"
+  ],
+  "noda": [
+    "sikat",
+    "pembersih",
+    "pemutih"
+  ],
+  "berjamur": [
+    "sikat",
+    "pembersih",
+    "pemutih"
+  ],
+  "gelap": [
+    "lampu",
+    "senter"
+  ],
+  "mati lampu": [
+    "lampu",
+    "senter"
+  ],
+  "panas": [
+    "kipas"
+  ],
+  "gerah": [
+    "kipas"
+  ],
+  "robek": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "sobek": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "koyak": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "bolong": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "berlubang": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "jebol": [
+    "jarum",
+    "benang",
+    "peniti",
+    "lem kain"
+  ],
+  "tumpul": [
+    "batu asah",
+    "asahan",
+    "canai",
+    "gerinda"
+  ],
+  "bunyi": [
+    "pelumas",
+    "oli",
+    "WD-40"
+  ],
+  "decit": [
+    "pelumas",
+    "oli",
+    "WD-40"
+  ],
+  "seret": [
+    "pelumas",
+    "oli",
+    "WD-40"
+  ],
+  "macet": [
+    "pelumas",
+    "oli",
+    "WD-40"
+  ],
+  "bau": [
+    "pewangi",
+    "pengharum",
+    "kapur barus",
+    "kamper"
+  ],
+  "apek": [
+    "pewangi",
+    "pengharum",
+    "kapur barus",
+    "kamper"
+  ],
+  "nyamuk": [
+    "obat nyamuk"
+  ],
+  "tikus": [
+    "perangkap tikus",
+    "racun tikus",
+    "jepretan"
+  ],
+  "semut": [
+    "kapur semut"
+  ],
+  "putus": [
+    "isolasi",
+    "selotip",
+    "lakban"
+  ],
+  "licin": [
+    "keset"
+  ],
+  "buram": [
+    "pembersih kaca"
+  ],
+  "berembun": [
+    "pembersih kaca"
+  ],
+  "embun": [
+    "pembersih kaca"
+  ],
+  "layu": [
+    "pupuk"
+  ],
+  "roboh": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "ambruk": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "rubuh": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "reyot": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "goyah": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "oleng": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ],
+  "miring": [
+    "sekrup",
+    "paku",
+    "lem kayu",
+    "siku penguat"
+  ]
+}
