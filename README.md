@@ -101,7 +101,7 @@ The main logic is the thesaurus/KBBI path: items are found through what their ow
 
 | split | thesaurus only | thesaurus + hand fallback |
 |---|---|---|
-| dev | 0.39 / 0.73 / 0.51 | 0.63 / 0.88 / 0.72 |
+| dev | 0.39 / 0.73 / 0.51 | 0.66 / 0.88 / 0.74 |
 | test | 0.43 / 0.64 / 0.48 | 0.71 / 0.86 / 0.77 |
 | test2 | 0.70 / 0.95 / 0.77 | 0.95 / 1.00 / 0.97 |
 | test3 | 0.25 / 0.60 / 0.38 | 0.45 / 0.65 / 0.53 |

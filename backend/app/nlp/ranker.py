@@ -21,7 +21,10 @@ from app.nlp.tfidf_index import load_tfidf, score_tfidf
 GENERIC_PREFIX_RE = re.compile(r"^(peny|peng|pem|pen|per|pe)", re.I)
 GENERIC_DEF_RE = re.compile(r"\b(alat|barang|benda)\s+untuk\b", re.I)
 PERSON_SENSE_RE = re.compile(r"\b(tukang|jagoan|orang|pekerja)\b", re.I)
-CAUSE_TOOL_RE = re.compile(r"\b(alat|benda|barang)\s+untuk\s+(me[a-z]+)\b", re.I)
+# "alat untuk me-X" and "alat yang digunakan/dipakai untuk me-X" (pengendur: mengendurkan).
+CAUSE_TOOL_RE = re.compile(
+    r"\b(alat|benda|barang|bahan|zat)\s+(?:yang\s+(?:digunakan|dipakai)\s+)?untuk\s+(me[a-z]+)\b", re.I
+)
 
 
 @lru_cache(maxsize=1)
