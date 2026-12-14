@@ -23,7 +23,6 @@ from app.nlp.solves import pattern_solves
 
 OUT_PATH = ROOT / "data" / "processed" / "opposites.json"
 CACHE_PATH = ROOT / "data" / "raw" / "wordhoard_cache.json"
-EVAL_PATH = ROOT / "tests" / "eval_set.jsonl"
 HAND_PATHS = (ROOT / "resources" / "problem_actions.json", ROOT / "resources" / "antonyms.json")
 WORD_RE = re.compile(r"^[a-z]{3,}$")
 DELAY = 1.0
@@ -43,10 +42,6 @@ def problem_vocabulary() -> set[str]:
                 sense = json.loads(line)
                 for _name, problem, _phrase in pattern_solves(sense.get("definition") or ""):
                     vocab.update(problem.split())
-    if EVAL_PATH.is_file():
-        for line in EVAL_PATH.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                vocab.update(json.loads(line)["query"].lower().split())
     for path in HAND_PATHS:
         if path.is_file():
             vocab.update(json.loads(path.read_text(encoding="utf-8")))

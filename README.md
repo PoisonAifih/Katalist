@@ -62,11 +62,11 @@ From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 tes
 | hand actions only, no SOLVES | 0.390 / 0.732 / 0.512 | 0.286 / 0.786 / 0.506 | 0.650 / 0.850 / 0.718 | 0.300 / 0.500 / 0.388 |
 | full hand map + KBBI/WordNet SOLVES | 0.341 / 0.707 / 0.473 | 0.357 / 0.643 / 0.424 | 0.600 / 0.950 / 0.716 | 0.250 / 0.600 / 0.379 |
 | **shipped: trimmed hand map + KBBI/WordNet SOLVES** | 0.341 / 0.732 / 0.485 | 0.357 / 0.643 / 0.424 | 0.650 / 0.950 / 0.741 | 0.250 / 0.600 / 0.379 |
-| trimmed hand map + WordNet + WordHoard | 0.341 / 0.659 / 0.452 | 0.357 / 0.643 / 0.424 | 0.650 / 0.800 / 0.704 | 0.250 / 0.500 / 0.335 |
+| trimmed hand map + WordNet + WordHoard | 0.366 / 0.683 / 0.479 | 0.357 / 0.571 / 0.410 | 0.650 / 0.800 / 0.704 | 0.250 / 0.500 / 0.327 |
 | no hand map, WordNet only | 0.341 / 0.488 / 0.388 | 0.286 / 0.357 / 0.321 | 0.350 / 0.550 / 0.427 | 0.300 / 0.450 / 0.360 |
-| no hand map, WordNet + WordHoard | 0.268 / 0.439 / 0.333 | 0.214 / 0.357 / 0.286 | 0.450 / 0.600 / 0.495 | 0.250 / 0.400 / 0.310 |
+| no hand map, WordNet + WordHoard | 0.317 / 0.463 / 0.370 | 0.214 / 0.357 / 0.286 | 0.450 / 0.600 / 0.497 | 0.300 / 0.400 / 0.335 |
 
-The accuracy drop against the old live system is the price of removing the hand answer key: the old numbers came from hand-picked items per problem, the shipped design finds items only through KBBI text, KBBI-derived SOLVES/DOES and WordNet opposites. What the remaining hand entries are worth is the gap between the shipped row and “no hand map” (dev Top-5 0.732 vs 0.488, test2 0.950 vs 0.550). WordHoard added no measurable gain and lowered Top-5 on dev and test3, so it stays optional.
+The accuracy drop against the old live system is the price of removing the hand answer key: the old numbers came from hand-picked items per problem, the shipped design finds items only through KBBI text, KBBI-derived SOLVES/DOES and WordNet opposites. What the remaining hand entries are worth is the gap between the shipped row and “no hand map” (dev Top-5 0.732 vs 0.488, test2 0.950 vs 0.550). WordHoard lowered Top-5 on every split it changed (dev 0.732 to 0.683, test 0.643 to 0.571, test2 0.950 to 0.800, test3 0.600 to 0.500), so it stays optional.
 
 Acceptance queries (top-5, shipped): *keran bocor* → selotip pipa, sealant, penambal; *wastafel mampet* → penyedot wc, penyedot, sedotan; *baju robek* → lem kain, penjahit, penambal; *meja roboh* → lem kayu, siar; *pisau tumpul* → batu asah, asahan; *banyak nyamuk* → obat nyamuk, kulopu, zodia; *pagar kayu kusam* still misses `pelitur` (top: ara-ara, sampang, kubu, turus, cat; flagged low confidence). The false-positive probes *saya lapar mau makan* and *lampu tidak bisa masuk fitting* stay low-confidence.
 

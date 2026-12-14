@@ -12,16 +12,16 @@ Weights: ALPHA=0.7 BETA=0.3 GAMMA=0.3 LOW_CONF=0.5. Metrics = Top-1 / Top-5 / MR
 | dev | 41 | stage 1: hand map only, no SOLVES | 0.390 | 0.732 | 0.512 |
 | dev | 41 | stage 1: hand map + KBBI SOLVES + seed boost | 0.463 | 0.756 | 0.567 |
 | dev | 41 | full hand map + KBBI/WordNet SOLVES | 0.341 | 0.707 | 0.473 |
-| dev | 41 | trimmed hand map + WordNet + WordHoard | 0.341 | 0.659 | 0.452 |
+| dev | 41 | trimmed hand map + WordNet + WordHoard | 0.366 | 0.683 | 0.479 |
 | dev | 41 | no hand map + WordNet | 0.341 | 0.488 | 0.388 |
-| dev | 41 | no hand map + WordNet + WordHoard | 0.268 | 0.439 | 0.333 |
+| dev | 41 | no hand map + WordNet + WordHoard | 0.317 | 0.463 | 0.370 |
 | dev | 41 | shipped, SOLVES field off (GAMMA=0) | 0.341 | 0.634 | 0.437 |
 | dev | 41 | **shipped: trimmed hand map + WordNet** | 0.341 | 0.732 | 0.485 |
 | test | 14 | old live (hand actions + hand items) | 0.643 | 0.857 | 0.750 |
 | test | 14 | stage 1: hand map only, no SOLVES | 0.286 | 0.786 | 0.506 |
 | test | 14 | stage 1: hand map + KBBI SOLVES + seed boost | 0.357 | 0.714 | 0.502 |
 | test | 14 | full hand map + KBBI/WordNet SOLVES | 0.357 | 0.643 | 0.424 |
-| test | 14 | trimmed hand map + WordNet + WordHoard | 0.357 | 0.643 | 0.424 |
+| test | 14 | trimmed hand map + WordNet + WordHoard | 0.357 | 0.571 | 0.410 |
 | test | 14 | no hand map + WordNet | 0.286 | 0.357 | 0.321 |
 | test | 14 | no hand map + WordNet + WordHoard | 0.214 | 0.357 | 0.286 |
 | test | 14 | shipped, SOLVES field off (GAMMA=0) | 0.357 | 0.500 | 0.389 |
@@ -32,16 +32,16 @@ Weights: ALPHA=0.7 BETA=0.3 GAMMA=0.3 LOW_CONF=0.5. Metrics = Top-1 / Top-5 / MR
 | test2 | 20 | full hand map + KBBI/WordNet SOLVES | 0.600 | 0.950 | 0.716 |
 | test2 | 20 | trimmed hand map + WordNet + WordHoard | 0.650 | 0.800 | 0.704 |
 | test2 | 20 | no hand map + WordNet | 0.350 | 0.550 | 0.427 |
-| test2 | 20 | no hand map + WordNet + WordHoard | 0.450 | 0.600 | 0.495 |
+| test2 | 20 | no hand map + WordNet + WordHoard | 0.450 | 0.600 | 0.497 |
 | test2 | 20 | shipped, SOLVES field off (GAMMA=0) | 0.650 | 0.750 | 0.688 |
 | test2 | 20 | **shipped: trimmed hand map + WordNet** | 0.650 | 0.950 | 0.741 |
 | test3 | 20 | old live (hand actions + hand items) | 0.500 | 0.650 | 0.552 |
 | test3 | 20 | stage 1: hand map only, no SOLVES | 0.300 | 0.500 | 0.388 |
 | test3 | 20 | stage 1: hand map + KBBI SOLVES + seed boost | 0.300 | 0.550 | 0.400 |
 | test3 | 20 | full hand map + KBBI/WordNet SOLVES | 0.250 | 0.600 | 0.379 |
-| test3 | 20 | trimmed hand map + WordNet + WordHoard | 0.250 | 0.500 | 0.335 |
+| test3 | 20 | trimmed hand map + WordNet + WordHoard | 0.250 | 0.500 | 0.327 |
 | test3 | 20 | no hand map + WordNet | 0.300 | 0.450 | 0.360 |
-| test3 | 20 | no hand map + WordNet + WordHoard | 0.250 | 0.400 | 0.310 |
+| test3 | 20 | no hand map + WordNet + WordHoard | 0.300 | 0.400 | 0.335 |
 | test3 | 20 | shipped, SOLVES field off (GAMMA=0) | 0.200 | 0.450 | 0.285 |
 | test3 | 20 | **shipped: trimmed hand map + WordNet** | 0.250 | 0.600 | 0.379 |
 
