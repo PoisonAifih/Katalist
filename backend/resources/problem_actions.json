@@ -6,12 +6,6 @@
       "rekat",
       "sumbat",
       "sambung"
-    ],
-    "items": [
-      "selotip pipa",
-      "sealant",
-      "lem",
-      "lakban"
     ]
   },
   "rembes": {
@@ -21,12 +15,6 @@
       "rekat",
       "sumbat",
       "sambung"
-    ],
-    "items": [
-      "selotip pipa",
-      "sealant",
-      "lem",
-      "lakban"
     ]
   },
   "tersumbat": {
@@ -35,10 +23,6 @@
       "bersih",
       "lancar",
       "sumbat"
-    ],
-    "items": [
-      "penyedot wc",
-      "soda api"
     ]
   },
   "mampet": {
@@ -47,10 +31,6 @@
       "bersih",
       "lancar",
       "sumbat"
-    ],
-    "items": [
-      "penyedot wc",
-      "soda api"
     ]
   },
   "kusam": {
@@ -58,11 +38,6 @@
       "warna",
       "lapis",
       "lindung"
-    ],
-    "items": [
-      "cat",
-      "pelitur",
-      "pernis"
     ]
   },
   "pudar": {
@@ -70,11 +45,6 @@
       "warna",
       "lapis",
       "lindung"
-    ],
-    "items": [
-      "cat",
-      "pelitur",
-      "pernis"
     ]
   },
   "lapuk": {
@@ -82,11 +52,6 @@
       "warna",
       "lapis",
       "lindung"
-    ],
-    "items": [
-      "cat",
-      "pelitur",
-      "pernis"
     ]
   },
   "mengelupas": {
@@ -94,11 +59,6 @@
       "warna",
       "lapis",
       "lindung"
-    ],
-    "items": [
-      "cat",
-      "pelitur",
-      "pernis"
     ]
   },
   "karat": {
@@ -106,10 +66,6 @@
       "karat",
       "bersih",
       "lapis"
-    ],
-    "items": [
-      "ampelas",
-      "cat"
     ]
   },
   "karatan": {
@@ -117,10 +73,6 @@
       "karat",
       "bersih",
       "lapis"
-    ],
-    "items": [
-      "ampelas",
-      "cat"
     ]
   },
   "longgar": {
@@ -130,9 +82,6 @@
       "ikat",
       "baut",
       "paku"
-    ],
-    "items": [
-      "obeng"
     ]
   },
   "goyang": {
@@ -142,9 +91,6 @@
       "ikat",
       "baut",
       "paku"
-    ],
-    "items": [
-      "obeng"
     ]
   },
   "copot": {
@@ -154,9 +100,6 @@
       "ikat",
       "baut",
       "paku"
-    ],
-    "items": [
-      "obeng"
     ]
   },
   "kendur": {
@@ -166,9 +109,6 @@
       "ikat",
       "baut",
       "paku"
-    ],
-    "items": [
-      "obeng"
     ]
   },
   "kendor": {
@@ -178,107 +118,66 @@
       "ikat",
       "baut",
       "paku"
-    ],
-    "items": [
-      "obeng"
     ]
   },
   "patah": {
     "actions": [
       "sambung",
       "rekat"
-    ],
-    "items": [
-      "lem"
     ]
   },
   "retak": {
     "actions": [
       "sambung",
       "rekat"
-    ],
-    "items": [
-      "lem"
     ]
   },
   "pecah": {
     "actions": [
       "sambung",
       "rekat"
-    ],
-    "items": [
-      "lem"
     ]
   },
   "kotor": {
     "actions": [
       "bersih",
       "cuci"
-    ],
-    "items": [
-      "sikat",
-      "pembersih",
-      "pemutih"
     ]
   },
   "noda": {
     "actions": [
       "bersih",
       "cuci"
-    ],
-    "items": [
-      "sikat",
-      "pembersih",
-      "pemutih"
     ]
   },
   "berjamur": {
     "actions": [
       "bersih",
       "cuci"
-    ],
-    "items": [
-      "sikat",
-      "pembersih",
-      "pemutih"
     ]
   },
   "gelap": {
     "actions": [
       "terang",
       "cahaya"
-    ],
-    "items": [
-      "lampu",
-      "senter"
     ]
   },
   "mati lampu": {
     "actions": [
       "terang",
       "cahaya"
-    ],
-    "items": [
-      "lampu",
-      "senter"
     ]
   },
   "panas": {
     "actions": [
       "dingin",
       "angin"
-    ],
-    "items": [
-      "kipas"
     ]
   },
   "gerah": {
     "actions": [
       "dingin",
       "angin"
-    ],
-    "items": [
-      "kipas"
     ]
   },
   "robek": {
@@ -286,12 +185,6 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "sobek": {
@@ -299,12 +192,6 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "koyak": {
@@ -312,12 +199,6 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "bolong": {
@@ -325,12 +206,6 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "berlubang": {
@@ -338,12 +213,6 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "jebol": {
@@ -351,121 +220,66 @@
       "jahit",
       "tambal",
       "rekat"
-    ],
-    "items": [
-      "jarum",
-      "benang",
-      "peniti",
-      "lem kain"
     ]
   },
   "tumpul": {
     "actions": [
       "asah",
       "tajam"
-    ],
-    "items": [
-      "batu asah",
-      "asahan",
-      "canai",
-      "gerinda"
     ]
   },
   "bunyi": {
     "actions": [
       "lumas",
       "licin"
-    ],
-    "items": [
-      "pelumas",
-      "oli",
-      "WD-40"
     ]
   },
   "decit": {
     "actions": [
       "lumas",
       "licin"
-    ],
-    "items": [
-      "pelumas",
-      "oli",
-      "WD-40"
     ]
   },
   "seret": {
     "actions": [
       "lumas",
       "licin"
-    ],
-    "items": [
-      "pelumas",
-      "oli",
-      "WD-40"
     ]
   },
   "macet": {
     "actions": [
       "lumas",
       "licin"
-    ],
-    "items": [
-      "pelumas",
-      "oli",
-      "WD-40"
     ]
   },
   "bau": {
     "actions": [
       "harum",
       "wangikan"
-    ],
-    "items": [
-      "pewangi",
-      "pengharum",
-      "kapur barus",
-      "kamper"
     ]
   },
   "apek": {
     "actions": [
       "harum",
       "wangikan"
-    ],
-    "items": [
-      "pewangi",
-      "pengharum",
-      "kapur barus",
-      "kamper"
     ]
   },
   "nyamuk": {
     "actions": [
       "usir",
       "basmi"
-    ],
-    "items": [
-      "obat nyamuk"
     ]
   },
   "tikus": {
     "actions": [
       "tangkap",
       "basmi"
-    ],
-    "items": [
-      "perangkap tikus",
-      "racun tikus",
-      "jepretan"
     ]
   },
   "semut": {
     "actions": [
       "usir",
       "basmi"
-    ],
-    "items": [
-      "kapur semut"
     ]
   },
   "putus": {
@@ -473,56 +287,36 @@
       "sambung",
       "rekat",
       "isolasi"
-    ],
-    "items": [
-      "isolasi",
-      "selotip",
-      "lakban"
     ]
   },
   "licin": {
     "actions": [
       "kesat",
       "lap"
-    ],
-    "items": [
-      "keset"
     ]
   },
   "buram": {
     "actions": [
       "bersih",
       "lap"
-    ],
-    "items": [
-      "pembersih kaca"
     ]
   },
   "berembun": {
     "actions": [
       "bersih",
       "lap"
-    ],
-    "items": [
-      "pembersih kaca"
     ]
   },
   "embun": {
     "actions": [
       "bersih",
       "lap"
-    ],
-    "items": [
-      "pembersih kaca"
     ]
   },
   "layu": {
     "actions": [
       "subur",
       "siram"
-    ],
-    "items": [
-      "pupuk"
     ]
   },
   "roboh": {
@@ -531,12 +325,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "ambruk": {
@@ -545,12 +333,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "rubuh": {
@@ -559,12 +341,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "reyot": {
@@ -573,12 +349,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "goyah": {
@@ -587,12 +357,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "oleng": {
@@ -601,12 +365,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   },
   "miring": {
@@ -615,12 +373,6 @@
       "sambung",
       "rekat",
       "perkuat"
-    ],
-    "items": [
-      "sekrup",
-      "paku",
-      "lem kayu",
-      "siku penguat"
     ]
   }
 }

@@ -21,6 +21,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'cat',
         score: 0.71,
+        solves: ['kusam'],
+        does: ['mewarnai'],
         matched_sense: {
           id: 'cat#2',
           label: 'Tek',
@@ -33,6 +35,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'pelitur',
         score: 0.64,
+        solves: ['kusam'],
+        does: ['pengilap'],
         matched_sense: {
           id: 'pelitur#1',
           label: 'Tek',
@@ -45,6 +49,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'pernis',
         score: 0.58,
+        solves: [],
+        does: [],
         matched_sense: {
           id: 'pernis#1',
           label: null,
@@ -65,6 +71,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'selotip',
         score: 0.68,
+        solves: ['bocor'],
+        does: ['menambal'],
         matched_sense: {
           id: 'selotip#1',
           label: null,
@@ -77,6 +85,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'sealant',
         score: 0.61,
+        solves: ['bocor'],
+        does: ['menyumbat'],
         matched_sense: {
           id: 'sealant#1',
           label: 'Tek',
@@ -89,6 +99,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'lem',
         score: 0.52,
+        solves: ['bocor'],
+        does: ['menambal'],
         matched_sense: {
           id: 'lem#1',
           label: null,
@@ -109,6 +121,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'steker',
         score: 0.55,
+        solves: [],
+        does: [],
         matched_sense: {
           id: 'steker#1',
           label: null,
@@ -121,6 +135,8 @@ export const MOCK_SEARCHES: Record<string, SearchResponse> = {
       {
         word: 'pembersih',
         score: 0.49,
+        solves: ['tersumbat'],
+        does: ['membersihkan'],
         matched_sense: {
           id: 'pembersih#1',
           label: null,

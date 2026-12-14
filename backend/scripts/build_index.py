@@ -15,6 +15,8 @@ from app import config
 from app.kbbi_parser import FUNCTION_RE
 from app.nlp.aliases import write_aliases
 from app.nlp.embed_index import encode_texts, load_model, save_embeddings
+from app.nlp.normalize import load_slang
+from app.nlp.solves import index_field_text
 from app.nlp.stem import stem_text
 from app.nlp.tfidf_index import fit_tfidf, save_tfidf
 
@@ -117,6 +119,21 @@ def main() -> None:
     save_tfidf(vectorizer, matrix, config.INDEX_DIR)
     print(f"tfidf vocab: {len(vectorizer.vocabulary_)}")
     print(f"tfidf matrix: {matrix.shape}")
+
+    solves_path = config.SOLVES_PATH
+    if not solves_path.is_file():
+        raise SystemExit(f"missing {solves_path}; run scripts/build_solves.py first")
+    by_word = json.loads(solves_path.read_text(encoding="utf-8"))
+    by_sense: dict[str, list[dict]] = {}
+    for rows in by_word.values():
+        for row in rows:
+            by_sense.setdefault(row["sense_id"], []).append(row)
+    slang = load_slang()
+    field_texts = [index_field_text(by_sense.get(sense["id"], []), slang) or "kosong" for sense in senses]
+    solves_vec, solves_matrix = fit_tfidf(field_texts)
+    save_tfidf(solves_vec, solves_matrix, config.INDEX_DIR, prefix="solves")
+    print(f"solves vocab: {len(solves_vec.vocabulary_)}")
+    print(f"solves matrix: {solves_matrix.shape}")
 
     model = load_model()
     embeddings = encode_texts(model, raw_texts)

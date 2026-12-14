@@ -36,6 +36,8 @@ class MarketplaceLinks(BaseModel):
 class SearchResult(BaseModel):
     word: str
     score: float
+    solves: list[str] = []
+    does: list[str] = []
     matched_sense: MatchedSense
     variants: list[str]
     links: list[MarketplaceLinks]

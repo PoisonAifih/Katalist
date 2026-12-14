@@ -23,6 +23,8 @@ export interface MarketplaceLinks {
 export interface SearchResult {
   word: string
   score: number
+  solves: string[]
+  does: string[]
   matched_sense: MatchedSense
   variants: string[]
   links: MarketplaceLinks[]

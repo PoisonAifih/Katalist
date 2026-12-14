@@ -81,6 +81,17 @@ export function ResultCard({
           ),
         )}
       </p>
+      {(result.solves?.length > 0 || result.does?.length > 0) && (
+        <p className="mb-4">
+          <span
+            className="paper-tag !px-1.5 !py-0.5 !text-xs"
+            style={{ background: 'var(--paper-white)' }}
+          >
+            mengatasi:{' '}
+            {[...(result.solves ?? []), ...(result.does ?? [])].join(' · ')}
+          </span>
+        </p>
+      )}
 
       {result.variants.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2" aria-label="Varian produk">

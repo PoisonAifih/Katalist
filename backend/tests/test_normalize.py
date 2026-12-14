@@ -34,13 +34,12 @@ def test_build_aliases_safety():
 
 
 def test_expand_bocor_and_mati_lampu():
-    text, terms, items = expand("keran bocor")
+    text, terms = expand("keran bocor")
     assert "tambal" in terms
-    assert "selotip pipa" in items
-    assert "sumbat" not in items
+    assert "selotip pipa" not in terms
     assert "keran bocor" in text
-    text2, terms2, items2 = expand("kamar mati lampu")
-    assert "lampu" in terms2 or "terang" in terms2
+    text2, terms2 = expand("kamar mati lampu")
+    assert "terang" in terms2
     assert "cahaya" in terms2
-    assert "lampu" in items2
+    assert "lampu" not in terms2
 

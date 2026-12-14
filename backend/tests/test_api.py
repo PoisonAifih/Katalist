@@ -16,6 +16,9 @@ def _index_ready() -> bool:
         config.INDEX_DIR / "tfidf_vectorizer.joblib",
         config.INDEX_DIR / "tfidf_matrix.npz",
         config.INDEX_DIR / "embeddings.npy",
+        config.INDEX_DIR / "solves_vectorizer.joblib",
+        config.INDEX_DIR / "solves_matrix.npz",
+        config.SOLVES_PATH,
     ]
     return all(path.is_file() for path in needed)
 
@@ -47,7 +50,9 @@ def test_search_schema_and_marketplace_links(client: TestClient):
     assert set(body) >= {"query", "normalized", "expanded_terms", "low_confidence", "results"}
     assert body["results"]
     for item in body["results"]:
-        assert set(item) >= {"word", "score", "matched_sense", "variants", "links"}
+        assert set(item) >= {"word", "score", "solves", "does", "matched_sense", "variants", "links"}
+        assert isinstance(item["solves"], list)
+        assert isinstance(item["does"], list)
         assert item["links"]
         for link in item["links"]:
             assert set(link) >= {"term", "tokopedia", "shopee", "blibli", "lazada"}

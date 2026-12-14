@@ -33,6 +33,9 @@ def _index_ready() -> bool:
         config.INDEX_DIR / "tfidf_vectorizer.joblib",
         config.INDEX_DIR / "tfidf_matrix.npz",
         config.INDEX_DIR / "embeddings.npy",
+        config.INDEX_DIR / "solves_vectorizer.joblib",
+        config.INDEX_DIR / "solves_matrix.npz",
+        config.SOLVES_PATH,
     ]
     return all(path.is_file() for path in needed)
 
@@ -98,6 +101,8 @@ def api_search(body: SearchRequest) -> SearchResponse:
             SearchResult(
                 word=item["word"],
                 score=item["score"],
+                solves=item.get("solves") or [],
+                does=item.get("does") or [],
                 matched_sense={
                     "id": sense["id"],
                     "label": sense.get("label"),

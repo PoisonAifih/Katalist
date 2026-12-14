@@ -10,14 +10,9 @@ INDEX_DIR = ROOT / "data" / "index"
 DB_PATH = ROOT / "data" / "katalist.db"
 SLANG_PATH = ROOT / "resources" / "slang.json"
 PROBLEM_ACTIONS_PATH = ROOT / "resources" / "problem_actions.json"
-AUTO_LINKS_PATH = ROOT / "data" / "processed" / "auto_links.json"
+SOLVES_PATH = ROOT / "data" / "processed" / "solves.json"
 SEED_PATH = ROOT / "resources" / "seed_items.txt"
 CONTEXT_WORDS_PATH = ROOT / "resources" / "context_words.txt"
-# hand | auto | both | hand+antonym. Default hand+antonym: hand map first, KBBI antonym
-# links only when it is silent (same dev/test/test2 as hand, better test3, no false hits
-# from pattern links).
-EXPANSION_SOURCE = os.environ.get("EXPANSION_SOURCE", "hand+antonym")
-AUTO_LINK_CAP = 6
 CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
@@ -27,12 +22,14 @@ CORS_ORIGINS = [
     if o.strip()
 ]
 
-ALPHA = 0.6
-BETA = 0.4
+ALPHA = 0.7
+BETA = 0.3
+GAMMA = 0.15
+SOLVES_QUERY_REPEAT = 6
 FUNCTION_BOOST = 0.05
 TEK_BOOST = 0.03
 SEED_BOOST = 0.08
-LOW_CONF = 0.55
+LOW_CONF = 0.45
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 TOP_K = 5
 

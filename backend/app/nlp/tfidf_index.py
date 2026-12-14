@@ -13,15 +13,20 @@ def fit_tfidf(texts: list[str]) -> tuple[TfidfVectorizer, sparse.csr_matrix]:
     return vectorizer, matrix
 
 
-def save_tfidf(vectorizer: TfidfVectorizer, matrix: sparse.csr_matrix, index_dir: Path) -> None:
+def save_tfidf(
+    vectorizer: TfidfVectorizer,
+    matrix: sparse.csr_matrix,
+    index_dir: Path,
+    prefix: str = "tfidf",
+) -> None:
     index_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump(vectorizer, index_dir / "tfidf_vectorizer.joblib")
-    sparse.save_npz(index_dir / "tfidf_matrix.npz", matrix)
+    joblib.dump(vectorizer, index_dir / f"{prefix}_vectorizer.joblib")
+    sparse.save_npz(index_dir / f"{prefix}_matrix.npz", matrix)
 
 
-def load_tfidf(index_dir: Path) -> tuple[TfidfVectorizer, sparse.csr_matrix]:
-    vectorizer = joblib.load(index_dir / "tfidf_vectorizer.joblib")
-    matrix = sparse.load_npz(index_dir / "tfidf_matrix.npz").tocsr()
+def load_tfidf(index_dir: Path, prefix: str = "tfidf") -> tuple[TfidfVectorizer, sparse.csr_matrix]:
+    vectorizer = joblib.load(index_dir / f"{prefix}_vectorizer.joblib")
+    matrix = sparse.load_npz(index_dir / f"{prefix}_matrix.npz").tocsr()
     return vectorizer, matrix
 
 

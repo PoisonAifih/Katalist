@@ -13,7 +13,8 @@ from app import config
 from app.kbbi_parser import FUNCTION_RE
 from app.nlp.embed_index import encode_texts, load_embeddings, load_model, score_embeddings
 from app.nlp.expand import expand
-from app.nlp.normalize import normalize
+from app.nlp.normalize import load_slang, normalize
+from app.nlp.solves import explain_lists, query_field_text
 from app.nlp.stem import get_stemmer, get_stopwords, stem_text
 from app.nlp.tfidf_index import load_tfidf, score_tfidf
 
@@ -55,6 +56,16 @@ def load_index():
         if len(meta) == len(senses):
             senses = meta
     vectorizer, tfidf_matrix = load_tfidf(config.INDEX_DIR)
+    solves_vectorizer = None
+    solves_matrix = None
+    if (config.INDEX_DIR / "solves_vectorizer.joblib").is_file():
+        solves_vectorizer, solves_matrix = load_tfidf(config.INDEX_DIR, prefix="solves")
+    by_sense: dict[str, list[dict]] = {}
+    if config.SOLVES_PATH.is_file():
+        payload = json.loads(config.SOLVES_PATH.read_text(encoding="utf-8"))
+        for rows in payload.values():
+            for row in rows:
+                by_sense.setdefault(row["sense_id"], []).append(row)
     embeddings = load_embeddings(config.INDEX_DIR)
     model = load_model()
     seed = load_seed_words()
@@ -83,6 +94,9 @@ def load_index():
         "senses": senses,
         "vectorizer": vectorizer,
         "tfidf_matrix": tfidf_matrix,
+        "solves_vectorizer": solves_vectorizer,
+        "solves_matrix": solves_matrix,
+        "by_sense": by_sense,
         "embeddings": embeddings,
         "model": model,
         "boosts": boosts,
@@ -96,15 +110,10 @@ def clear_index_cache() -> None:
     load_seed_words.cache_clear()
 
 
-def _match_terms(
-    normalized: str,
-    expanded_terms: list[str],
-    item_terms: list[str],
-    seed: set[str],
-) -> set[str]:
-    # headword bonus only on buyable item terms; seed tokens only when no expansion
+def _match_terms(normalized: str, expanded_terms: list[str], seed: set[str]) -> set[str]:
+    # headword bonus only for seed items the user typed, and only when no expansion fired
     if expanded_terms:
-        return set(item_terms)
+        return set()
     return {tok for tok in normalized.split() if tok in seed}
 
 
@@ -113,8 +122,6 @@ def _headword_bonus(word: str, match_terms: set[str]) -> float:
         return 0.0
     if word in match_terms:
         return config.HEADWORD_MATCH_BONUS
-    # Compounds sharing only the first word ("lem kayu" for "lem") get half, so
-    # one item term doesn't crowd the top 5 with its whole family.
     first = word.split()[0] if word else ""
     if first in match_terms:
         return config.HEADWORD_MATCH_BONUS * config.COMPOUND_BONUS_FACTOR
@@ -201,10 +208,9 @@ def search(
     index = load_index()
     normalized = normalize(query)
     expanded_terms: list[str] = []
-    item_terms: list[str] = []
     query_text = normalized
     if expand_query:
-        query_text, expanded_terms, item_terms = expand(normalized)
+        query_text, expanded_terms = expand(normalized)
 
     n = len(index["senses"])
     scores = np.zeros(n, dtype=np.float64)
@@ -224,12 +230,25 @@ def search(
         scores = s_emb + index["boosts"]
     else:
         scores = config.ALPHA * s_tfidf + config.BETA * s_emb + index["boosts"]
+        if index.get("solves_matrix") is not None and config.GAMMA:
+            field_query = query_field_text(
+                normalized,
+                expanded_terms,
+                load_slang(),
+                index["solves_vectorizer"].vocabulary_,
+                config.SOLVES_QUERY_REPEAT,
+            )
+            if field_query:
+                s_solves = score_tfidf(
+                    field_query, index["solves_vectorizer"], index["solves_matrix"]
+                )
+                scores = scores + config.GAMMA * s_solves
 
     if config.USE_GENERIC_PENALTY:
         scores = scores - config.GENERIC_PENALTY * index["generic_mask"].astype(np.float64)
 
     match_terms = (
-        _match_terms(normalized, expanded_terms, item_terms, index["seed"])
+        _match_terms(normalized, expanded_terms, index["seed"])
         if config.USE_HEADWORD_MATCH
         else set()
     )
@@ -257,10 +276,13 @@ def search(
     for word, score in ranked:
         idx = best_sense[word][1]
         sense = index["senses"][idx]
+        solves, does = explain_lists(index.get("by_sense", {}).get(sense["id"], []))
         results.append(
             {
                 "word": word,
                 "score": round(score, 6),
+                "solves": solves,
+                "does": does,
                 "matched_sense": {
                     "id": sense["id"],
                     "label": sense.get("label"),
