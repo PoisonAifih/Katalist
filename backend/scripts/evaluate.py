@@ -30,6 +30,29 @@ LEGACY_LIVE = {
     "test3": (0.500, 0.650, 0.552),
 }
 
+# measured by rebuilding solves.json and the index per variant (same weights, hybrid + expand);
+# the first two rows are the earlier design stage with the full hand map and the seed boost
+VARIANTS = [
+    ("stage 1: hand map only, no SOLVES", {
+        "dev": (0.390, 0.732, 0.512), "test": (0.286, 0.786, 0.506),
+        "test2": (0.650, 0.850, 0.718), "test3": (0.300, 0.500, 0.388)}),
+    ("stage 1: hand map + KBBI SOLVES + seed boost", {
+        "dev": (0.463, 0.756, 0.567), "test": (0.357, 0.714, 0.502),
+        "test2": (0.700, 0.950, 0.817), "test3": (0.300, 0.550, 0.400)}),
+    ("full hand map + KBBI/WordNet SOLVES", {
+        "dev": (0.341, 0.707, 0.473), "test": (0.357, 0.643, 0.424),
+        "test2": (0.600, 0.950, 0.716), "test3": (0.250, 0.600, 0.379)}),
+    ("trimmed hand map + WordNet + WordHoard", {
+        "dev": (0.341, 0.659, 0.452), "test": (0.357, 0.643, 0.424),
+        "test2": (0.650, 0.800, 0.704), "test3": (0.250, 0.500, 0.335)}),
+    ("no hand map + WordNet", {
+        "dev": (0.341, 0.488, 0.388), "test": (0.286, 0.357, 0.321),
+        "test2": (0.350, 0.550, 0.427), "test3": (0.300, 0.450, 0.360)}),
+    ("no hand map + WordNet + WordHoard", {
+        "dev": (0.268, 0.439, 0.333), "test": (0.214, 0.357, 0.286),
+        "test2": (0.450, 0.600, 0.495), "test3": (0.250, 0.400, 0.310)}),
+]
+
 ACCEPTANCE = [
     "keran bocor",
     "pagar kayu kusam",
@@ -99,10 +122,14 @@ def fmt(m: dict) -> tuple[str, str, str]:
     return f"{m['top1']:.3f}", f"{m['top5']:.3f}", f"{m['mrr']:.3f}"
 
 
+ATTR_KINDS = ("kbbi_pattern", "wordnet", "wordhoard", "hand_antonym", "does", "plain", "miss")
+PATTERN_KIND = {"antonym": "wordnet", "wordhoard": "wordhoard", "hand": "hand_antonym"}
+
+
 def attribution(rows: list[dict], index: dict) -> dict[str, int]:
     # classify each Top-5 hit by what links the query to the matched sense
     stemmer = get_stemmer()
-    counts = {"solves": 0, "does": 0, "plain": 0, "miss": 0}
+    counts = dict.fromkeys(ATTR_KINDS, 0)
     for row in rows:
         rank, payload = first_rank(row)
         if rank is None:
@@ -115,8 +142,9 @@ def attribution(rows: list[dict], index: dict) -> dict[str, int]:
         a_terms |= {stemmer.stem(t) or t for t in a_terms}
         kind = "plain"
         sense_rows = index["by_sense"].get(sense_id, [])
-        if any(r.get("solves") and set(r["solves"].split()) & q_terms for r in sense_rows):
-            kind = "solves"
+        hits = [r for r in sense_rows if r.get("solves") and set(r["solves"].split()) & q_terms]
+        if hits:
+            kind = PATTERN_KIND.get(hits[0]["pattern"], "kbbi_pattern")
         elif any(r.get("does") and r["does"] in a_terms for r in sense_rows):
             kind = "does"
         counts[kind] += 1
@@ -154,15 +182,17 @@ def main() -> None:
         "",
     ]
 
-    # old live vs actions only vs new
+    # before / after
     compare = []
     for split in SPLITS:
         n = len(by_split[split])
-        compare.append((split, n, "old live (actions+items)", *(f"{v:.3f}" for v in LEGACY_LIVE[split])))
+        compare.append((split, n, "old live (hand actions + hand items)", *(f"{v:.3f}" for v in LEGACY_LIVE[split])))
+        for label, values in VARIANTS:
+            compare.append((split, n, label, *(f"{v:.3f}" for v in values[split])))
         set_weights(default[0], default[1], 0.0)
-        compare.append((split, n, "actions only (no items, no SOLVES)", *fmt(metrics_for(by_split[split]))))
+        compare.append((split, n, "shipped, SOLVES field off (GAMMA=0)", *fmt(metrics_for(by_split[split]))))
         set_weights(*default)
-        compare.append((split, n, "new (actions + item-side SOLVES/DOES)", *fmt(metrics_for(by_split[split]))))
+        compare.append((split, n, "**shipped: trimmed hand map + WordNet**", *fmt(metrics_for(by_split[split]))))
     parts.append(
         table("Before / after (hybrid + expand)", ("split", "n", "design", "Top-1", "Top-5", "MRR"), compare)
     )
@@ -176,19 +206,29 @@ def main() -> None:
                     (method, "on" if expand_query else "off", len(by_split[split]),
                      *fmt(metrics_for(by_split[split], method, expand_query)))
                 )
-        parts.append(table(f"New design, split: {split}", ("method", "expand", "n", "Top-1", "Top-5", "MRR"), body))
+        parts.append(table(f"Shipped design, split: {split}", ("method", "expand", "n", "Top-1", "Top-5", "MRR"), body))
 
     # attribution
     attr = []
     for split in SPLITS:
         c = attribution(by_split[split], index)
-        attr.append((split, len(by_split[split]), c["solves"], c["does"], c["plain"], c["miss"]))
-    total = [sum(r[i] for r in attr) for i in range(1, 6)]
+        attr.append((split, len(by_split[split]), *(c[k] for k in ATTR_KINDS)))
+    total = [sum(r[i] for r in attr) for i in range(1, 2 + len(ATTR_KINDS))]
     attr.append(("all", *total))
     parts.append(
         table(
             "Top-5 hits by how the answer was reached (hybrid + expand)",
-            ("split", "n", "via SOLVES", "via DOES", "plain definition", "miss"),
+            (
+                "split",
+                "n",
+                "SOLVES: KBBI pattern",
+                "SOLVES: WordNet",
+                "SOLVES: WordHoard",
+                "SOLVES: hand antonym",
+                "DOES via hand map",
+                "plain definition",
+                "miss",
+            ),
             attr,
         )
     )

@@ -14,97 +14,63 @@ flowchart LR
   N --> E[expand]
   E --> T[TF-IDF]
   E --> M[embeddings]
+  N --> S[SOLVES / DOES field]
   T --> H[hybrid ranker]
   M --> H
+  S --> H
   H --> A[aggregate by headword]
   A --> L[links + variants]
 ```
 
-**Query path:** slang/alias normalize → problem→action/item expansion → stemmed TF-IDF and/or multilingual MiniLM embeddings → hybrid score with small boosts → top headwords → marketplace deep links.
+## How it works
 
-**Data pipeline:** `scripts/download_kbbi.py` (only network step) → `build_senses.py` (filter noun/function senses + extras) → `build_antonyms.py` / `build_auto_links.py` (offline auto problem→item links) → `build_index.py` (aliases, compounds, TF-IDF, embeddings under `backend/data/`, gitignored).
+**Query path:** slang/alias normalize → optional problem→action expansion → three scores per KBBI sense (stemmed TF-IDF over the definition, multilingual MiniLM embeddings, TF-IDF over the item-side SOLVES/DOES field) → `ALPHA·tfidf + BETA·emb + GAMMA·solves` plus small boosts → best sense per headword → marketplace deep links. `ALPHA=0.7, BETA=0.3, GAMMA=0.3` and `LOW_CONF=0.5` are tuned on the dev split only (grids in `backend/reports/eval.md`).
 
-### Automatic links
+**Data pipeline** (`make data`): `download_kbbi.py` (network) → `build_senses.py` → `build_opposites.py` → `build_solves.py` → `build_index.py`. Everything lands in `backend/data/` (gitignored).
 
-KBBI definitions already hint at fixes. At build time we extract two kinds of problem→item links into `data/processed/auto_links.json` (gitignored; rebuild with `make data`):
+### What an item does and solves
 
-1. **Antonym bridge** — purpose clauses (`untuk` / `dipakai untuk` / `agar` / …) yield a verb; morphology+Sastrawi maps `menajamkan`→`tajam`, `mengasah`→`asah`. If that root is an antonym/fix stem of problem *P* (from OMW-id via English antonymy, union a ≤60-pair reviewed list in `resources/antonyms.json`), link *P*→headword (`source=antonym`). Stoplist surface verbs like `menerangkan` / `menutup` / `melancarkan`.
-2. **Definition patterns** — `agar tidak X`, `untuk mengusir X`, `pembasmi X`, … (`source=pattern`).
+The item side is derived from KBBI definitions instead of a hand-written answer key. For each sense, `build_solves.py` extracts:
 
-Query expansion reads `EXPANSION_SOURCE=hand|auto|both|hand+antonym` (default **hand+antonym**: the hand map first, antonym links only when it is silent). `auto` looks up each query token’s stem in `auto_links` (cap 6 items/problem, ranked by support). `both` uses the hand map when it fires, else auto (so unmapped pests/states can still expand without flooding mapped queries).
+- **SOLVES** (the problem an item removes): `agar/supaya tidak X`, `untuk mencegah/menghilangkan/mengatasi/mengusir/membasmi/… X`, `pencegah/penangkal/pembasmi/pengusir X`, `anti X`, and “… yang tumpul” after a fix verb.
+- **DOES** (what the item is for): the verbs in `untuk …` purpose clauses, plus `pe-`/`peng-`/`pem-` agent nouns (`pelitur` = “cat *pengilap* kayu” → `kilap`). Morphology handles `menerangi`→`terang`, `mengencangkan`→`kencang`.
+- **SOLVES via opposites:** if an item DOES *X* and *X* is a thesaurus opposite of problem *P*, the item solves *P* (`pelitur` DOES `kilap`, opposite of `kusam`). Opposites come from `build_opposites.py`: English WordNet antonymy projected onto Indonesian through OMW-id (`omw-id:2.0` + `omw-en31:2.0`, adjective pairs only). WordHoard can be added as a second source (`build_opposites.py --wordhoard`, then `build_solves.py --wordhoard`); it is off by default because it lowered every split (see below). Ambiguous verbs (`menerangkan`, `menutup`, `melancarkan`, …) never propagate.
 
+`build_index.py` turns these into a separate TF-IDF field (`solves_X`, `does_Y` tokens). The API returns `solves: string[]` and `does: string[]` per result; the card shows them as a “mengatasi: bocor · menambal” tag. `/dev` keeps the numeric scores.
 
-| source | split | Top-1 | Top-5 | MRR   |
-| ------ | ----- | -----: | -----: | -----: |
-| hand   | dev   | 0.829 | 0.854 | 0.841 |
-| auto   | dev   | 0.317 | 0.561 | 0.394 |
-| both   | dev   | 0.829 | 0.854 | 0.841 |
-| hand+antonym | dev | 0.829 | 0.854 | 0.841 |
-| hand   | test3 | 0.450 | 0.550 | 0.500 |
-| auto   | test3 | 0.400 | 0.550 | 0.467 |
-| both   | test3 | 0.550 | 0.650 | 0.592 |
-| hand+antonym | test3 | 0.500 | 0.650 | 0.552 |
+### Hand-written resources that remain
 
+| file | role | entries |
+| --- | --- | ---: |
+| `resources/problem_actions.json` | query-side map problem → fix verbs, only for problems the thesaurus/KBBI cannot reach | 45 (of 54) |
+| `resources/antonyms.json` | problem → opposite pairs WordNet misses | 26 (of 33), several trimmed to the missing members |
+| `resources/seed_items.txt` | build-time allow-list: words the KBBI function filter would drop (`sekrup`, `engsel`, `gembok`, …) | 55 (of 223) |
+| `resources/extra_items.jsonl` | extra senses, handled exactly like KBBI senses | unchanged |
+| `resources/slang.json`, `context_words.txt` | slang normalisation, marketplace context words | unchanged |
 
-**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV. We therefore do not use `both` in production: the pattern-extracted problem keys include ordinary words (`makan`, `masuk`, `dapat`, `jadi`, `satu`, …) because patterns like "untuk mengusir X" capture whatever X is, so under `both` a query such as "saya lapar mau makan" (correctly low-confidence with `hand`) confidently returns *brongsong*, and "lampu tidak bisa masuk fitting" ranks *gabion* first. Antonym links don't have this problem: their keys are state words (tumpul, kusam, bau, basah, lengket, pengap, …), so the default is `hand+antonym`. It matches `hand` exactly on dev/test/test2, raises test3 Top-5 0.550→0.650 (MRR 0.500→0.552), and keeps "saya lapar mau makan" low-confidence. Filtering pattern keys to genuine problem words (adjectives/pest nouns) is the next step before patterns could be enabled too.
+Removed: the hand `items` per problem, the item headword bonus (the headword bonus now fires only when the whole query is an indexed headword), `SEED_BOOST` and the seed display logic, the `EXPANSION_SOURCE` modes, and the `auto_links` pipeline.
+
+A problem entry is deleted only when the thesaurus/KBBI reaches at least one item for it and every eval query that uses it still has an expected answer in the top 5 (entries without eval queries must reach an item that shares a DOES with the old actions). Details and tables are in `backend/reports/eval.md` and the build logs.
 
 ## Evaluation
 
-From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 test3). test2 was written before the problem map was extended; test3 is a fresh held-out mix of state problems, pests/events, and problems outside the hand map (authored before auto-link build).
+From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 test3; weights tuned on dev only). Hybrid + expand, Top-1 / Top-5 / MRR:
 
-### Split: dev
+| design | dev | test | test2 | test3 |
+| --- | --- | --- | --- | --- |
+| old live (hand actions + hand items per problem) | 0.829 / 0.854 / 0.841 | 0.643 / 0.857 / 0.750 | 1.000 / 1.000 / 1.000 | 0.500 / 0.650 / 0.552 |
+| hand actions only, no SOLVES | 0.390 / 0.732 / 0.512 | 0.286 / 0.786 / 0.506 | 0.650 / 0.850 / 0.718 | 0.300 / 0.500 / 0.388 |
+| full hand map + KBBI/WordNet SOLVES | 0.341 / 0.707 / 0.473 | 0.357 / 0.643 / 0.424 | 0.600 / 0.950 / 0.716 | 0.250 / 0.600 / 0.379 |
+| **shipped: trimmed hand map + KBBI/WordNet SOLVES** | 0.341 / 0.732 / 0.485 | 0.357 / 0.643 / 0.424 | 0.650 / 0.950 / 0.741 | 0.250 / 0.600 / 0.379 |
+| trimmed hand map + WordNet + WordHoard | 0.341 / 0.659 / 0.452 | 0.357 / 0.643 / 0.424 | 0.650 / 0.800 / 0.704 | 0.250 / 0.500 / 0.335 |
+| no hand map, WordNet only | 0.341 / 0.488 / 0.388 | 0.286 / 0.357 / 0.321 | 0.350 / 0.550 / 0.427 | 0.300 / 0.450 / 0.360 |
+| no hand map, WordNet + WordHoard | 0.268 / 0.439 / 0.333 | 0.214 / 0.357 / 0.286 | 0.450 / 0.600 / 0.495 | 0.250 / 0.400 / 0.310 |
 
+The accuracy drop against the old live system is the price of removing the hand answer key: the old numbers came from hand-picked items per problem, the shipped design finds items only through KBBI text, KBBI-derived SOLVES/DOES and WordNet opposites. What the remaining hand entries are worth is the gap between the shipped row and “no hand map” (dev Top-5 0.732 vs 0.488, test2 0.950 vs 0.550). WordHoard added no measurable gain and lowered Top-5 on dev and test3, so it stays optional.
 
-| method    | expand | n   | Top-1 | Top-5 | MRR   |
-| --------- | ------ | ---: | -----: | -----: | -----: |
-| tfidf     | off    | 41  | 0.220 | 0.537 | 0.337 |
-| tfidf     | on     | 41  | 0.756 | 0.878 | 0.810 |
-| embedding | off    | 41  | 0.146 | 0.244 | 0.180 |
-| embedding | on     | 41  | 0.683 | 0.805 | 0.744 |
-| hybrid    | off    | 41  | 0.220 | 0.463 | 0.319 |
-| hybrid    | on     | 41  | 0.829 | 0.854 | 0.841 |
+Acceptance queries (top-5, shipped): *keran bocor* → selotip pipa, sealant, penambal; *wastafel mampet* → penyedot wc, penyedot, sedotan; *baju robek* → lem kain, penjahit, penambal; *meja roboh* → lem kayu, siar; *pisau tumpul* → batu asah, asahan; *banyak nyamuk* → obat nyamuk, kulopu, zodia; *pagar kayu kusam* still misses `pelitur` (top: ara-ara, sampang, kubu, turus, cat; flagged low confidence). The false-positive probes *saya lapar mau makan* and *lampu tidak bisa masuk fitting* stay low-confidence.
 
-
-### Split: test
-
-
-| method    | expand | n   | Top-1 | Top-5 | MRR   |
-| --------- | ------ | ---: | -----: | -----: | -----: |
-| tfidf     | off    | 14  | 0.214 | 0.500 | 0.336 |
-| tfidf     | on     | 14  | 0.643 | 0.857 | 0.750 |
-| embedding | off    | 14  | 0.143 | 0.286 | 0.202 |
-| embedding | on     | 14  | 0.500 | 0.786 | 0.619 |
-| hybrid    | off    | 14  | 0.143 | 0.500 | 0.300 |
-| hybrid    | on     | 14  | 0.643 | 0.857 | 0.750 |
-
-
-### Split: test2 (held-out problems)
-
-
-| method    | expand | n   | Top-1 | Top-5 | MRR   |
-| --------- | ------ | ---: | -----: | -----: | -----: |
-| tfidf     | off    | 20  | 0.200 | 0.750 | 0.414 |
-| tfidf     | on     | 20  | 1.000 | 1.000 | 1.000 |
-| embedding | off    | 20  | 0.150 | 0.300 | 0.200 |
-| embedding | on     | 20  | 0.950 | 0.950 | 0.950 |
-| hybrid    | off    | 20  | 0.200 | 0.500 | 0.318 |
-| hybrid    | on     | 20  | 1.000 | 1.000 | 1.000 |
-
-
-### Split: test3 (held-out auto-link probe)
-
-
-| method | expand | n | Top-1 | Top-5 | MRR |
-|---|---|---:|---:|---:|---:|
-| tfidf | off | 20 | 0.050 | 0.500 | 0.263 |
-| tfidf | on | 20 | 0.500 | 0.750 | 0.589 |
-| embedding | off | 20 | 0.050 | 0.200 | 0.092 |
-| embedding | on | 20 | 0.350 | 0.500 | 0.396 |
-| hybrid | off | 20 | 0.100 | 0.350 | 0.225 |
-| hybrid | on | 20 | 0.500 | 0.650 | 0.552 |
-
-
-**Interpretation:** Query expansion still does most of the work on mapped problems. Auto links alone are weaker than the hand map (DEV hybrid Top-5 0.561 vs 0.854) but recover some unmapped test3 cases; `both` lifts test3 MRR 0.500→0.592 without changing DEV. The default is `hand+antonym`: identical to `hand` on dev, test and test2 (antonym links only fire when the hand map is silent), better on test3, and free of the common-word false hits that rule out `both`. The labeled set is still small (~95), so treat absolute numbers as directional.
+The labeled set is small (~95), so treat absolute numbers as directional.
 
 ## Project layout
 
@@ -112,7 +78,7 @@ From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 tes
 katalist/
 ├── backend/           # FastAPI + retrieval (uv)
 │   ├── app/           # API, NLP, links, db
-│   ├── resources/     # slang, problem_actions, seeds, extras
+│   ├── resources/     # slang, trimmed problem_actions / antonyms / seeds, extras
 │   ├── scripts/       # download / build / evaluate
 │   └── tests/
 ├── frontend/          # React + Vite + Tailwind
