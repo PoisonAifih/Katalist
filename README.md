@@ -19,12 +19,15 @@ flowchart LR
   M --> H
   S --> H
   H --> A[aggregate by headword]
-  A --> L[links + variants]
+  A --> F{confident?}
+  F -- no --> B[hand fallback boost]
+  F -- yes --> L[links + variants]
+  B --> L
 ```
 
 ## How it works
 
-**Query path:** slang/alias normalize → optional problem→action expansion → three scores per KBBI sense (stemmed TF-IDF over the definition, multilingual MiniLM embeddings, TF-IDF over the item-side SOLVES/DOES field) → `ALPHA·tfidf + BETA·emb + GAMMA·solves` plus small boosts → best sense per headword → marketplace deep links. `ALPHA=0.7, BETA=0.3, GAMMA=0.3` and `LOW_CONF=0.5` are tuned on the dev split only (grids in `backend/reports/eval.md`).
+**Query path:** slang/alias normalize → optional problem→action expansion → three scores per KBBI sense (stemmed TF-IDF over the definition, multilingual MiniLM embeddings, TF-IDF over the item-side SOLVES/DOES field) → `ALPHA·tfidf + BETA·emb + GAMMA·solves` plus small boosts → best sense per headword → hand fallback if the answer is not confident → marketplace deep links. `ALPHA=0.7, BETA=0.3, GAMMA=0.3` and `LOW_CONF=0.5` are tuned on the dev split only (grids in `backend/reports/eval.md`).
 
 **Data pipeline** (`make data`): `download_kbbi.py` (network) → `build_senses.py` → `build_opposites.py` → `build_solves.py` → `build_index.py`. Everything lands in `backend/data/` (gitignored).
 
@@ -38,6 +41,19 @@ The item side is derived from KBBI definitions instead of a hand-written answer 
 
 `build_index.py` turns these into a separate TF-IDF field (`solves_X`, `does_Y` tokens). The API returns `solves: string[]` and `does: string[]` per result; the card shows them as a “mengatasi: bocor · menambal” tag. `/dev` keeps the numeric scores.
 
+### Hand-map fallback
+
+The main logic is the thesaurus/KBBI path: items are found through what their own KBBI definitions say they solve or do, connected to the problem through antonyms. Only when that answer is not confident (top score below `LOW_CONF`, or the top item does not explicitly solve a problem named in the query) do the old hand-picked items in `resources/hand_fallback.json` get a +0.25 boost. On the eval set the fallback fires on 46 of 95 queries.
+
+When the fallback item ends up on top, the result is not flagged low confidence.
+
+Smaller rules around it:
+
+- a −0.35 penalty for items that *cause* the problem instead of curing it ("alat yang digunakan untuk mengendurkan" → `pengendur` for *baut kendor*);
+- a fix for Sastrawi meN- mis-stems (`menerangi` → `rang` instead of `terang`);
+- event fillers are skipped when extracting SOLVES ("pencegah tumbuhnya jamur" → `jamur`);
+- the card only shows `solves` terms that match the query.
+
 ### Hand-written resources that remain
 
 | file | role | entries |
@@ -45,10 +61,11 @@ The item side is derived from KBBI definitions instead of a hand-written answer 
 | `resources/problem_actions.json` | query-side map problem → fix verbs, only for problems the thesaurus/KBBI cannot reach | 45 (of 54) |
 | `resources/antonyms.json` | problem → opposite pairs WordNet misses | 26 (of 33), several trimmed to the missing members |
 | `resources/seed_items.txt` | build-time allow-list: words the KBBI function filter would drop (`sekrup`, `engsel`, `gembok`, …) | 55 (of 223) |
+| `resources/hand_fallback.json` | old hand-picked items per problem, used only by the low-confidence fallback | 54 |
 | `resources/extra_items.jsonl` | extra senses, handled exactly like KBBI senses | unchanged |
 | `resources/slang.json`, `context_words.txt` | slang normalisation, marketplace context words | unchanged |
 
-Removed: the hand `items` per problem, the item headword bonus (the headword bonus now fires only when the whole query is an indexed headword), `SEED_BOOST` and the seed display logic, the `EXPANSION_SOURCE` modes, and the `auto_links` pipeline.
+Removed from the main path: the hand `items` per problem (now only in the fallback), the item headword bonus (the headword bonus now fires only when the whole query is an indexed headword), `SEED_BOOST` and the seed display logic, the `EXPANSION_SOURCE` modes, and the `auto_links` pipeline.
 
 A problem entry is deleted only when the thesaurus/KBBI reaches at least one item for it and every eval query that uses it still has an expected answer in the top 5 (entries without eval queries must reach an item that shares a DOES with the old actions). Details and tables are in `backend/reports/eval.md` and the build logs.
 
@@ -61,14 +78,16 @@ From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 tes
 | old live (hand actions + hand items per problem) | 0.829 / 0.854 / 0.841 | 0.643 / 0.857 / 0.750 | 1.000 / 1.000 / 1.000 | 0.500 / 0.650 / 0.552 |
 | hand actions only, no SOLVES | 0.390 / 0.732 / 0.512 | 0.286 / 0.786 / 0.506 | 0.650 / 0.850 / 0.718 | 0.300 / 0.500 / 0.388 |
 | full hand map + KBBI/WordNet SOLVES | 0.341 / 0.707 / 0.473 | 0.357 / 0.643 / 0.424 | 0.600 / 0.950 / 0.716 | 0.250 / 0.600 / 0.379 |
-| **shipped: trimmed hand map + KBBI/WordNet SOLVES** | 0.341 / 0.756 / 0.493 | 0.357 / 0.643 / 0.433 | 0.700 / 0.950 / 0.766 | 0.250 / 0.600 / 0.379 |
+| trimmed hand map + KBBI/WordNet SOLVES (thesaurus only) | 0.341 / 0.756 / 0.493 | 0.357 / 0.643 / 0.433 | 0.700 / 0.950 / 0.766 | 0.250 / 0.600 / 0.379 |
+| thesaurus only, current build (fallback off) | 0.39 / 0.73 / 0.51 | 0.43 / 0.64 / 0.48 | 0.70 / 0.95 / 0.77 | 0.25 / 0.60 / 0.38 |
+| **shipped: thesaurus + hand fallback** | **0.66 / 0.88 / 0.74** | **0.71 / 0.86 / 0.77** | **0.95 / 1.00 / 0.97** | **0.45 / 0.65 / 0.53** |
 | trimmed hand map + WordNet + WordHoard | 0.366 / 0.683 / 0.479 | 0.357 / 0.571 / 0.410 | 0.650 / 0.800 / 0.704 | 0.250 / 0.500 / 0.327 |
 | no hand map, WordNet only | 0.341 / 0.488 / 0.388 | 0.286 / 0.357 / 0.321 | 0.350 / 0.550 / 0.427 | 0.300 / 0.450 / 0.360 |
 | no hand map, WordNet + WordHoard | 0.317 / 0.463 / 0.370 | 0.214 / 0.357 / 0.286 | 0.450 / 0.600 / 0.497 | 0.300 / 0.400 / 0.335 |
 
-The accuracy drop against the old live system is the price of removing the hand answer key: the old numbers came from hand-picked items per problem, the shipped design finds items only through KBBI text, KBBI-derived SOLVES/DOES and WordNet opposites. What the remaining hand entries are worth is the gap between the shipped row and “no hand map” (dev Top-5 0.756 vs 0.488, test2 0.950 vs 0.550). WordHoard lowered Top-5 on every split it changed (dev 0.732 to 0.683 before the antonym cleanup below, test 0.643 to 0.571, test2 0.950 to 0.800, test3 0.600 to 0.500), so it stays optional. Removing the fix verbs that had crept into `resources/antonyms.json` for bocor/rembes (tambal, rekat) stopped every patching or gluing item from "solving bocor" and raised dev Top-5 from 0.732 to 0.756.
+The thesaurus-only design finds items only through KBBI text, KBBI-derived SOLVES/DOES and WordNet opposites; dropping the hand answer key cost a lot of accuracy (dev Top-1 0.83 → 0.34). The shipped build keeps that as the main logic and lets the old hand items back in only as a fallback, which recovers most of the gap (dev 0.66 / 0.88 / 0.74, test better than the old live system). What the remaining hand entries in the main path are worth is the gap between the thesaurus-only row and “no hand map” (dev Top-5 0.756 vs 0.488, test2 0.950 vs 0.550). WordHoard lowered Top-5 on every split it changed (dev 0.732 to 0.683 before the antonym cleanup below, test 0.643 to 0.571, test2 0.950 to 0.800, test3 0.600 to 0.500), so it stays optional. Removing the fix verbs that had crept into `resources/antonyms.json` for bocor/rembes (tambal, rekat) stopped every patching or gluing item from "solving bocor" and raised dev Top-5 from 0.732 to 0.756.
 
-Acceptance queries (top-5, shipped): *keran bocor* → selotip pipa, sealant, penambal; *wastafel mampet* → penyedot wc, penyedot, sedotan; *baju robek* → lem kain, penjahit, penambal; *meja roboh* → lem kayu, siar; *pisau tumpul* → batu asah, asahan; *banyak nyamuk* → obat nyamuk, kulopu, zodia; *pagar kayu kusam* still misses `pelitur` (top: ara-ara, sampang, kubu, turus, cat; flagged low confidence). The false-positive probes *saya lapar mau makan* and *lampu tidak bisa masuk fitting* stay low-confidence.
+Acceptance queries (live): thesaurus path — *keran bocor* → selotip pipa, sealant; *wastafel mampet* → penyedot wc; *pisau tumpul* → batu asah; *banyak nyamuk* → obat nyamuk. Fallback — *kamar gelap* → senter, lampu; *dinding berjamur* → pembersih, pemutih, sikat; *meja roboh* → lem kayu, siku penguat, paku; *baut kendor* → obeng, baut. The false-positive probes *saya lapar mau makan* and *keyboard rusak* stay low-confidence.
 
 The labeled set is small (~95), so treat absolute numbers as directional.
 
@@ -78,14 +97,24 @@ The labeled set is small (~95), so treat absolute numbers as directional.
 katalist/
 ├── backend/           # FastAPI + retrieval (uv)
 │   ├── app/           # API, NLP, links, db
-│   ├── resources/     # slang, trimmed problem_actions / antonyms / seeds, extras
+│   ├── resources/     # slang, trimmed problem_actions / antonyms / seeds, hand fallback, extras
 │   ├── scripts/       # download / build / evaluate
 │   └── tests/
 ├── frontend/          # React + Vite + Tailwind
+├── deploy/            # deploy.sh + remote_update.sh (VPS)
 └── Makefile
 ```
 
+## Running
 
+```bash
+make setup    # backend (uv) + frontend (npm) deps
+make data     # download KBBI and build senses / opposites / solves / index
+make dev      # API on :8000 + web on :5173 (/dev shows scores)
+make eval     # writes backend/reports/eval.md
+make test
+make deploy   # ship to the VPS (needs a clean tree)
+```
 
 ## Live App
 
@@ -94,16 +123,3 @@ katalist/
 ## Credits
 
 KBBI © Badan Pengembangan dan Pembinaan Bahasa. Non-commercial academic project. Not affiliated with Tokopedia, Shopee, Blibli, or Lazada.
-
-### Hand-map fallback (presentation build)
-
-The main logic is the thesaurus/KBBI path: items are found through what their own KBBI definitions say they solve or do, connected to the problem through antonyms. Only when that answer is not confident (top score below `LOW_CONF`, or the top item does not explicitly solve a problem named in the query) do the old hand-picked items in `resources/hand_fallback.json` get a +0.25 boost. On the eval set the fallback fires on 46 of 95 queries.
-
-| split | thesaurus only | thesaurus + hand fallback |
-|---|---|---|
-| dev | 0.39 / 0.73 / 0.51 | 0.66 / 0.88 / 0.74 |
-| test | 0.43 / 0.64 / 0.48 | 0.71 / 0.86 / 0.77 |
-| test2 | 0.70 / 0.95 / 0.77 | 0.95 / 1.00 / 0.97 |
-| test3 | 0.25 / 0.60 / 0.38 | 0.45 / 0.65 / 0.53 |
-
-(Top-1 / Top-5 / MRR, hybrid + expand.) This build also fixes a Sastrawi mis-stem (`menerangi` → `rang` instead of `terang`), skips event fillers in "pencegah tumbuhnya jamur", and only shows `solves` terms that match the query.
