@@ -1,7 +1,7 @@
 const EXAMPLES = [
   'keran bocor',
   'wastafel mampet',
-  'pagar kayu kusam',
+  'pisau tumpul',
   'baut kendor',
   'dinding berjamur',
   'kamar gelap',
