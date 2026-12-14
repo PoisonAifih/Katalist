@@ -31,7 +31,7 @@ KBBI definitions already hint at fixes. At build time we extract two kinds of pr
 1. **Antonym bridge** — purpose clauses (`untuk` / `dipakai untuk` / `agar` / …) yield a verb; morphology+Sastrawi maps `menajamkan`→`tajam`, `mengasah`→`asah`. If that root is an antonym/fix stem of problem *P* (from OMW-id via English antonymy, union a ≤60-pair reviewed list in `resources/antonyms.json`), link *P*→headword (`source=antonym`). Stoplist surface verbs like `menerangkan` / `menutup` / `melancarkan`.
 2. **Definition patterns** — `agar tidak X`, `untuk mengusir X`, `pembasmi X`, … (`source=pattern`).
 
-Query expansion reads `EXPANSION_SOURCE=hand|auto|both` (default **hand**). `auto` looks up each query token’s stem in `auto_links` (cap 6 items/problem, ranked by support). `both` uses the hand map when it fires, else auto (so unmapped pests/states can still expand without flooding mapped queries).
+Query expansion reads `EXPANSION_SOURCE=hand|auto|both|hand+antonym` (default **hand+antonym**: the hand map first, antonym links only when it is silent). `auto` looks up each query token’s stem in `auto_links` (cap 6 items/problem, ranked by support). `both` uses the hand map when it fires, else auto (so unmapped pests/states can still expand without flooding mapped queries).
 
 
 | source | split | Top-1 | Top-5 | MRR   |
@@ -39,12 +39,14 @@ Query expansion reads `EXPANSION_SOURCE=hand|auto|both` (default **hand**). `aut
 | hand   | dev   | 0.829 | 0.854 | 0.841 |
 | auto   | dev   | 0.317 | 0.561 | 0.394 |
 | both   | dev   | 0.829 | 0.854 | 0.841 |
+| hand+antonym | dev | 0.829 | 0.854 | 0.841 |
 | hand   | test3 | 0.450 | 0.550 | 0.500 |
 | auto   | test3 | 0.400 | 0.550 | 0.467 |
 | both   | test3 | 0.550 | 0.650 | 0.592 |
+| hand+antonym | test3 | 0.500 | 0.650 | 0.552 |
 
 
-**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV. We still keep **hand** as the production default: the extracted problem keys include ordinary words (`makan`, `masuk`, `dapat`, `jadi`, `satu`, …) because patterns like "untuk mengusir X" capture whatever X is, so under `both` a query such as "saya lapar mau makan" (correctly low-confidence with `hand`) confidently returns *brongsong*, and "lampu tidak bisa masuk fitting" ranks *gabion* first. Filtering keys to genuine problem words (e.g. adjectives/pest nouns) is the obvious next step.
+**Coverage / precision:** OMW-id alone covers ~50% of focus adjectives (misses `bau`, `karat`, …); reviewed list fills to ~96%. Built links: 224 total (75 antonym + 149 pattern). Manual check of 40 random links ≈ **15/40 correct** (~38%) — good on state adjectives (`tumpul`→`asahan`/`batu asah`, `bau`→`pengharum`, `bocor`→`sealant`), noisy on broad patterns (`membasmi hama…`, ritual “mengusir makhluk”). Auto alone cannot replace the hand map; `both` helps held-out test3 without hurting DEV. We therefore do not use `both` in production: the pattern-extracted problem keys include ordinary words (`makan`, `masuk`, `dapat`, `jadi`, `satu`, …) because patterns like "untuk mengusir X" capture whatever X is, so under `both` a query such as "saya lapar mau makan" (correctly low-confidence with `hand`) confidently returns *brongsong*, and "lampu tidak bisa masuk fitting" ranks *gabion* first. Antonym links don't have this problem: their keys are state words (tumpul, kusam, bau, basah, lengket, pengap, …), so the default is `hand+antonym`. It matches `hand` exactly on dev/test/test2, raises test3 Top-5 0.550→0.650 (MRR 0.500→0.552), and keeps "saya lapar mau makan" low-confidence. Filtering pattern keys to genuine problem words (adjectives/pest nouns) is the next step before patterns could be enabled too.
 
 ## Evaluation
 
@@ -92,17 +94,17 @@ From `backend/reports/eval.md` (95 queries; 41 dev / 14 test / 20 test2 / 20 tes
 ### Split: test3 (held-out auto-link probe)
 
 
-| method    | expand | n   | Top-1 | Top-5 | MRR   |
-| --------- | ------ | ---: | -----: | -----: | -----: |
-| tfidf     | off    | 20  | 0.050 | 0.500 | 0.263 |
-| tfidf     | on     | 20  | 0.450 | 0.650 | 0.537 |
-| embedding | off    | 20  | 0.050 | 0.200 | 0.092 |
-| embedding | on     | 20  | 0.350 | 0.450 | 0.379 |
-| hybrid    | off    | 20  | 0.100 | 0.350 | 0.225 |
-| hybrid    | on     | 20  | 0.450 | 0.550 | 0.500 |
+| method | expand | n | Top-1 | Top-5 | MRR |
+|---|---|---:|---:|---:|---:|
+| tfidf | off | 20 | 0.050 | 0.500 | 0.263 |
+| tfidf | on | 20 | 0.500 | 0.750 | 0.589 |
+| embedding | off | 20 | 0.050 | 0.200 | 0.092 |
+| embedding | on | 20 | 0.350 | 0.500 | 0.396 |
+| hybrid | off | 20 | 0.100 | 0.350 | 0.225 |
+| hybrid | on | 20 | 0.500 | 0.650 | 0.552 |
 
 
-**Interpretation:** Query expansion still does most of the work on mapped problems. Auto links alone are weaker than the hand map (DEV hybrid Top-5 0.561 vs 0.854) but recover some unmapped test3 cases; `both` lifts test3 MRR 0.500→0.592 without changing DEV. Default stays `hand` because `both` does not beat hand on DEV. The labeled set is still small (~95), so treat absolute numbers as directional.
+**Interpretation:** Query expansion still does most of the work on mapped problems. Auto links alone are weaker than the hand map (DEV hybrid Top-5 0.561 vs 0.854) but recover some unmapped test3 cases; `both` lifts test3 MRR 0.500→0.592 without changing DEV. The default is `hand+antonym`: identical to `hand` on dev, test and test2 (antonym links only fire when the hand map is silent), better on test3, and free of the common-word false hits that rule out `both`. The labeled set is still small (~95), so treat absolute numbers as directional.
 
 ## Project layout
 

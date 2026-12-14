@@ -89,7 +89,7 @@ def _hand_expand(text: str) -> tuple[list[str], list[str]]:
     return expanded_terms, item_terms
 
 
-def _auto_expand(text: str) -> tuple[list[str], list[str]]:
+def _auto_expand(text: str, sources: set[str] | None = None) -> tuple[list[str], list[str]]:
     links = load_auto_links()
     if not links:
         return [], []
@@ -108,6 +108,8 @@ def _auto_expand(text: str) -> tuple[list[str], list[str]]:
             for row in links.get(key) or []:
                 word = row.get("word")
                 if not word or word in seen_words:
+                    continue
+                if sources is not None and row.get("source") not in sources:
                     continue
                 seen_words.add(word)
                 candidates.append(row)
@@ -134,16 +136,15 @@ def expand(text: str) -> tuple[str, list[str], list[str]]:
     hand_items: list[str] = []
     auto_terms: list[str] = []
     auto_items: list[str] = []
-    if source in ("hand", "both"):
+    if source in ("hand", "both", "hand+antonym"):
         hand_terms, hand_items = _hand_expand(text)
     if source == "auto":
         auto_terms, auto_items = _auto_expand(text)
-    elif source == "both":
-        # auto only fills gaps when the hand map did not fire (avoids flooding DEV)
-        if hand_terms:
-            auto_terms, auto_items = [], []
-        else:
-            auto_terms, auto_items = _auto_expand(text)
+    elif source in ("both", "hand+antonym") and not hand_terms:
+        # auto links only fill gaps when the hand map did not fire. hand+antonym skips
+        # pattern links, whose keys include common words (makan, masuk, dapat).
+        sources = {"antonym"} if source == "hand+antonym" else None
+        auto_terms, auto_items = _auto_expand(text, sources)
 
     for terms, items in ((hand_terms, hand_items), (auto_terms, auto_items)):
         for term in terms:

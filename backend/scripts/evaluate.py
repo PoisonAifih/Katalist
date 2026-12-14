@@ -19,7 +19,7 @@ from app.nlp.ranker import load_index, search
 EVAL_PATH = ROOT / "tests" / "eval_set.jsonl"
 REPORT_PATH = ROOT / "reports" / "eval.md"
 METHODS = ("tfidf", "embedding", "hybrid")
-SOURCES = ("hand", "auto", "both")
+SOURCES = ("hand", "auto", "both", "hand+antonym")
 
 
 def load_eval(path: Path) -> list[dict]:

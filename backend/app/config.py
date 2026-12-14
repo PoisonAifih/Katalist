@@ -13,8 +13,10 @@ PROBLEM_ACTIONS_PATH = ROOT / "resources" / "problem_actions.json"
 AUTO_LINKS_PATH = ROOT / "data" / "processed" / "auto_links.json"
 SEED_PATH = ROOT / "resources" / "seed_items.txt"
 CONTEXT_WORDS_PATH = ROOT / "resources" / "context_words.txt"
-# hand | auto | both — default hand unless both wins on DEV
-EXPANSION_SOURCE = os.environ.get("EXPANSION_SOURCE", "hand")
+# hand | auto | both | hand+antonym. Default hand+antonym: hand map first, KBBI antonym
+# links only when it is silent (same dev/test/test2 as hand, better test3, no false hits
+# from pattern links).
+EXPANSION_SOURCE = os.environ.get("EXPANSION_SOURCE", "hand+antonym")
 AUTO_LINK_CAP = 6
 CORS_ORIGINS = [
     o.strip()

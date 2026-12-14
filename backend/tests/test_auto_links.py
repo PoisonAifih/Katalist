@@ -55,3 +55,23 @@ def test_pattern_link_obat_nyamuk():
     ]
     links = build_links(senses, antonyms, seed=set(), extras={"obat nyamuk"})
     assert any(r["word"] == "obat nyamuk" for r in links.get("nyamuk", []))
+
+
+def test_hand_antonym_fallback_skips_patterns_and_defers_to_hand(monkeypatch):
+    from app import config
+    from app.nlp import expand as ex
+
+    links = {
+        "tumpul": [{"word": "asahan", "source": "antonym", "support": 1}],
+        "makan": [{"word": "brongsong", "source": "pattern", "support": 1}],
+    }
+    monkeypatch.setattr(ex, "load_auto_links", lambda: links)
+    monkeypatch.setattr(ex, "load_problem_actions", lambda: {"bocor": {"actions": ["tambal"], "items": ["lem"]}})
+    monkeypatch.setattr(config, "EXPANSION_SOURCE", "hand+antonym")
+
+    _, terms, items = ex.expand("pisau tumpul")
+    assert items == ["asahan"]
+    _, terms, items = ex.expand("saya mau makan")
+    assert terms == [] and items == []
+    _, terms, items = ex.expand("pipa bocor tumpul")
+    assert items == ["lem"]
