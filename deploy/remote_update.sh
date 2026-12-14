@@ -10,18 +10,17 @@ cd ~/Katalist/backend
 echo "==> dependencies"
 .venv/bin/python -m pip install -q -r requirements.txt
 
-# Rebuild when anything that feeds the data/index changed (resources, build scripts, NLP code).
+# Rebuild when anything that feeds the data/index changed (resources, build scripts, NLP code,
+# and opposites.json, which deploy.sh copies over because WordNet only lives on the build machine).
 STAMP_FILE=data/.build-stamp
-NEW_STAMP=$(find resources scripts app/nlp -type f \( -name '*.py' -o -name '*.json' -o -name '*.jsonl' -o -name '*.txt' \) -print0 \
+NEW_STAMP=$(find resources scripts app/nlp data/processed/opposites.json -type f \( -name '*.py' -o -name '*.json' -o -name '*.jsonl' -o -name '*.txt' \) -print0 \
   | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
 OLD_STAMP=$(cat "$STAMP_FILE" 2>/dev/null || true)
 if [[ "$MODE" == force || "$NEW_STAMP" != "$OLD_STAMP" ]]; then
   echo "==> rebuilding data and index (${MODE}; inputs $([[ "$NEW_STAMP" == "$OLD_STAMP" ]] && echo unchanged || echo changed))"
   export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2
   .venv/bin/python scripts/build_senses.py
-  .venv/bin/python scripts/build_antonyms.py
-  .venv/bin/python scripts/build_auto_links.py
-  if [[ -f scripts/build_solves.py ]]; then .venv/bin/python scripts/build_solves.py; fi
+  .venv/bin/python scripts/build_solves.py
   .venv/bin/python scripts/build_index.py
   echo "$NEW_STAMP" > "$STAMP_FILE"
 else
