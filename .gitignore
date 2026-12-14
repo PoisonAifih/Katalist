@@ -12,3 +12,4 @@ dist/
 # non-code: editor/agent config, planning docs and reports
 .cursor/
 docs/
+backend/wordhoard_error.yaml

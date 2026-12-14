@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import re
 
-from app.kbbi_parser import FUNCTION_RE
-from app.nlp.auto_links import VERB_STOPLIST
 from app.nlp.stem import get_stemmer, get_stopwords
 
 _TOKEN = r"[a-z0-9\-]+"
@@ -118,6 +116,7 @@ YANG_RE = re.compile(
 )
 ME_VERB_RE = re.compile(r"^(?:me|mem|men|meng|meny|menge)[a-z]{2,}$", re.I)
 AGENT_RE = re.compile(r"\b((?:peny|peng|pem|pen|pe)[a-z]{3,})\b", re.I)
+EXPLAIN_MAX = 4  # tags shown per card
 TOKEN_RE = re.compile(rf"{_TOKEN}", re.I)
 
 
@@ -293,6 +292,38 @@ def agent_verb(noun: str) -> str | None:
     return None
 
 
+ITEM_HEAD_RE = re.compile(
+    r"^(?:cat|cairan|bahan|zat|alat|benda|barang|perkakas|minyak|bubuk|serbuk|kain|kertas|pita|lem|wadah)\s+pe",
+    re.I,
+)
+
+
+def agent_item(definition: str, headwords: set[str] | None = None) -> bool:
+    # "cat pengilap kayu": an item class followed by an agent noun with a known root
+    return bool(ITEM_HEAD_RE.match(definition or "")) and bool(agent_does(definition, headwords))
+
+
+def agent_does(definition: str, headwords: set[str] | None = None) -> list[tuple[str, str]]:
+    # pengilap → mengilap → kilap, kept only when the root is a known headword
+    out: list[tuple[str, str]] = []
+    for match in AGENT_RE.finditer(definition or ""):
+        noun = match.group(1).lower()
+        if not noun.startswith(("peng", "peny", "pem", "pen")):
+            continue
+        verb = agent_verb(noun)
+        if not verb:
+            continue
+        root = does_root(verb, headwords)
+        if not root or len(root) < 3:
+            continue
+        if headwords and root not in headwords:
+            continue
+        if _blocked(root, get_stopwords()):
+            continue
+        out.append((noun, root))
+    return out
+
+
 def purpose_does(
     definition: str,
     headwords: set[str] | None = None,
@@ -314,23 +345,12 @@ def purpose_does(
         phrase = match.group(0).strip()
         for tok in TOKEN_RE.findall(clause):
             surface = tok.lower()
-            if surface in ANTONYM_VERB_STOP or surface in VERB_STOPLIST:
+            if surface in ANTONYM_VERB_STOP:
                 continue
             if ME_VERB_RE.match(surface) and does_root(surface, headwords) != surface:
                 add(surface, phrase)
-    for match in AGENT_RE.finditer(definition or ""):
-        noun = match.group(1).lower()
-        if not noun.startswith(("peng", "peny", "pem", "pen")):
-            continue
-        verb = agent_verb(noun)
-        if not verb:
-            continue
-        root = does_root(verb, headwords)
-        if not root or root in seen or len(root) < 3:
-            continue
-        if headwords and root not in headwords:
-            continue
-        if _blocked(root, get_stopwords()):
+    for noun, root in agent_does(definition, headwords):
+        if root in seen:
             continue
         seen.add(root)
         hits.append((root, noun, noun))
@@ -348,32 +368,28 @@ def reverse_antonyms(antonyms: dict[str, list[str]]) -> dict[str, set[str]]:
     return rev
 
 
+def reverse_sources(sources: dict[str, dict[str, list[str]]]) -> dict[str, dict[str, set[str]]]:
+    return {name: reverse_antonyms(ops) for name, ops in sources.items()}
+
+
 def antonym_solves(
     does_hits: list[tuple[str, str, str]],
-    antonyms: dict[str, list[str]],
-) -> list[tuple[str, str]]:
-    rev = reverse_antonyms(antonyms)
-    out: list[tuple[str, str]] = []
+    revs: dict[str, dict[str, set[str]]],
+) -> list[tuple[str, str, str]]:
+    out: list[tuple[str, str, str]] = []
     seen: set[str] = set()
     stopwords = get_stopwords()
     for root, surface, _phrase in does_hits:
-        if surface in ANTONYM_VERB_STOP or surface in VERB_STOPLIST:
+        if surface in ANTONYM_VERB_STOP:
             continue
-        for problem in sorted(rev.get(root, ())):
-            cleaned = clean_problem(problem, stopwords=stopwords)
-            if not cleaned or cleaned in seen:
-                continue
-            seen.add(cleaned)
-            out.append((cleaned, root))
+        for name, rev in revs.items():
+            for problem in sorted(rev.get(root, ())):
+                cleaned = clean_problem(problem, stopwords=stopwords)
+                if not cleaned or cleaned in seen:
+                    continue
+                seen.add(cleaned)
+                out.append((cleaned, root, name))
     return out
-
-
-def sense_eligible(sense: dict, seed: set[str], extras: set[str]) -> bool:
-    definition = sense.get("definition") or ""
-    if FUNCTION_RE.search(definition):
-        return True
-    word = sense.get("word") or ""
-    return word in seed or word in extras
 
 
 def _field_token(prefix: str, term: str) -> str:
@@ -467,13 +483,13 @@ def explain_lists(rows: list[dict]) -> tuple[list[str], list[str]]:
         if row.get("does") and surface and surface not in seen_d:
             seen_d.add(surface)
             does.append(surface)
-    return solves, does
+    return solves[:EXPLAIN_MAX], does[:EXPLAIN_MAX]
 
 
-def problem_vocab(antonyms: dict[str, list[str]], extra: set[str] | None = None) -> set[str]:
+def problem_vocab(sources: dict[str, dict[str, list[str]]], extra: set[str] | None = None) -> set[str]:
     stemmer = get_stemmer()
     vocab = set(extra or ())
-    for problem in antonyms:
+    for problem in {p for ops in sources.values() for p in ops}:
         vocab.add(problem)
         vocab.add(stemmer.stem(problem) or problem)
     return vocab
@@ -481,7 +497,7 @@ def problem_vocab(antonyms: dict[str, list[str]], extra: set[str] | None = None)
 
 def extract_sense(
     sense: dict,
-    antonyms: dict[str, list[str]],
+    revs: dict[str, dict[str, set[str]]],
     headwords: set[str] | None = None,
     problems: set[str] | None = None,
 ) -> list[dict]:
@@ -489,7 +505,7 @@ def extract_sense(
     sense_id = sense.get("id") or ""
     rows: list[dict] = []
     does_hits = purpose_does(definition, headwords)
-    vocab = problems if problems is not None else problem_vocab(antonyms)
+    vocab = problems if problems is not None else set()
     for pattern, problem, phrase in pattern_solves(definition, vocab):
         rows.append(
             {
@@ -509,13 +525,13 @@ def extract_sense(
                 "pattern": "agent" if surface == phrase and not ME_VERB_RE.match(surface) else "untuk",
             }
         )
-    for problem, root in antonym_solves(does_hits, antonyms):
+    for problem, root, name in antonym_solves(does_hits, revs):
         rows.append(
             {
                 "sense_id": sense_id,
                 "solves": problem,
                 "phrase": root,
-                "pattern": "antonym",
+                "pattern": name,
             }
         )
     return rows

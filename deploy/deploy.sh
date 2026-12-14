@@ -15,6 +15,10 @@ fi
 echo "==> code ($(git rev-parse --short HEAD))"
 git archive HEAD | ssh "$HOST" 'mkdir -p ~/Katalist && tar -x -C ~/Katalist'
 
+echo "==> opposites"
+# Built locally by `make data` (WordNet lexicons + the WordHoard cache stay on this machine).
+rsync -az backend/data/processed/opposites.json "$HOST":Katalist/backend/data/processed/
+
 echo "==> frontend"
 (cd frontend && VITE_API_URL=/katalist npm run build)
 rsync -az --delete frontend/dist/ "$HOST":/srv/katalist-web/

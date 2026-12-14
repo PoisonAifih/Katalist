@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
 import sys
@@ -13,13 +14,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app import config
-from app.nlp.solves import extract_sense, problem_vocab, sense_eligible
+from app.nlp.solves import extract_sense, problem_vocab, reverse_sources
 
 OUT_PATH = ROOT / "data" / "processed" / "solves.json"
-ANTONYMS_PATH = ROOT / "resources" / "antonyms.json"
-EXTRA_PATH = ROOT / "resources" / "extra_items.jsonl"
+HAND_ANTONYMS_PATH = ROOT / "resources" / "antonyms.json"
+OPPOSITES_PATH = ROOT / "data" / "processed" / "opposites.json"
 SAMPLE_SEED = 10
 SAMPLE_N = 40
+SAMPLE_WORDHOARD = 10
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -32,57 +34,49 @@ def load_jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def load_seed(path: Path) -> set[str]:
-    if not path.is_file():
-        return set()
-    words = set()
-    for line in path.read_text(encoding="utf-8").splitlines():
-        word = line.strip()
-        if word and not word.startswith("#"):
-            words.add(word)
-    return words
-
-
-def load_antonyms(path: Path) -> dict[str, list[str]]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    if isinstance(payload, dict) and "antonyms" in payload:
-        payload = payload["antonyms"]
-    return {str(k): [str(x) for x in v] for k, v in payload.items()}
+def load_sources(use_wordhoard: bool) -> dict[str, dict[str, list[str]]]:
+    if not OPPOSITES_PATH.is_file():
+        raise SystemExit(f"missing {OPPOSITES_PATH}; run scripts/build_opposites.py first")
+    payload = json.loads(OPPOSITES_PATH.read_text(encoding="utf-8"))
+    sources = {"antonym": payload["wordnet"]}
+    if use_wordhoard and payload.get("wordhoard"):
+        sources["wordhoard"] = payload["wordhoard"]
+    if HAND_ANTONYMS_PATH.is_file():
+        sources["hand"] = json.loads(HAND_ANTONYMS_PATH.read_text(encoding="utf-8"))
+    return sources
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--wordhoard", action="store_true", help="also use the WordHoard opposites")
+    args = parser.parse_args()
     if not config.SENSES_PATH.is_file():
         raise SystemExit(f"missing {config.SENSES_PATH}; run scripts/build_senses.py first")
     senses = load_jsonl(config.SENSES_PATH)
-    antonyms = load_antonyms(ANTONYMS_PATH)
-    seed = load_seed(config.SEED_PATH)
-    extras = {row["word"] for row in load_jsonl(EXTRA_PATH)} if EXTRA_PATH.is_file() else set()
+    sources = load_sources(args.wordhoard)
     headwords = {sense["word"] for sense in senses if sense.get("word")}
     headwords |= {part for word in list(headwords) for part in word.split()}
-    for problem, ants in antonyms.items():
-        headwords.add(problem)
-        headwords.update(ants)
-    actions = json.loads(config.PROBLEM_ACTIONS_PATH.read_text(encoding="utf-8"))
-    problem_keys = set(actions)
-    for entry in actions.values():
-        if isinstance(entry, dict):
+    problem_keys: set[str] = set()
+    for ops in sources.values():
+        for problem, ants in ops.items():
+            headwords.add(problem)
+            headwords.update(ants)
+    if config.PROBLEM_ACTIONS_PATH.is_file():
+        actions = json.loads(config.PROBLEM_ACTIONS_PATH.read_text(encoding="utf-8"))
+        problem_keys.update(actions)
+        for entry in actions.values():
             problem_keys.update(entry.get("actions") or [])
             headwords.update(entry.get("actions") or [])
-        else:
-            headwords.update(entry)
-    vocab = problem_vocab(antonyms, problem_keys)
+    vocab = problem_vocab(sources, problem_keys)
+    revs = reverse_sources(sources)
 
     by_word: dict[str, list[dict]] = defaultdict(list)
     senses_with_solves = 0
     senses_with_does = 0
-    skipped = 0
     problem_items: dict[str, set[str]] = defaultdict(set)
 
     for sense in senses:
-        if not sense_eligible(sense, seed, extras):
-            skipped += 1
-            continue
-        rows = extract_sense(sense, antonyms, headwords, vocab)
+        rows = extract_sense(sense, revs, headwords, vocab)
         if not rows:
             continue
         word = sense["word"]
@@ -111,14 +105,17 @@ def main() -> None:
         if row.get("solves")
     ]
     rng = random.Random(SAMPLE_SEED)
-    sample = rng.sample(sample_pool, min(SAMPLE_N, len(sample_pool)))
+    wordhoard_pool = [row for row in sample_pool if row[3] == "wordhoard"]
+    other_pool = [row for row in sample_pool if row[3] != "wordhoard"]
+    take = min(SAMPLE_WORDHOARD, len(wordhoard_pool))
+    sample = rng.sample(wordhoard_pool, take)
+    sample += rng.sample(other_pool, min(SAMPLE_N - take, len(other_pool)))
 
     payload = dict(sorted(by_word.items()))
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"senses: {len(senses)}")
-    print(f"skipped ineligible: {skipped}")
     print(f"senses with SOLVES: {senses_with_solves}")
     print(f"senses with DOES: {senses_with_does}")
     print(f"words with SOLVES: {words_with_solves}")
@@ -127,8 +124,9 @@ def main() -> None:
     for problem, count in top_problems:
         print(f"  {count}\t{problem}")
     print(f"sample {len(sample)} (seed={SAMPLE_SEED}) for product-owner review:")
+    definitions = {sense["id"]: sense.get("definition") or "" for sense in senses}
     for word, solves, phrase, pattern, sense_id in sample:
-        print(f"  {word}\t{solves}\t{phrase}\t{pattern}\t{sense_id}")
+        print(f"  {word}\t{solves}\t{phrase}\t{pattern}\t{definitions.get(sense_id, '')[:90]}")
     print(f"wrote {OUT_PATH}")
 
 
