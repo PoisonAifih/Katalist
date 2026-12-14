@@ -21,6 +21,10 @@ if [[ "${1:-}" == "--rebuild-index" ]]; then
   ssh "$HOST" 'cd ~/Katalist/backend && .venv/bin/python scripts/build_senses.py && OMP_NUM_THREADS=2 .venv/bin/python scripts/build_index.py'
 fi
 
+echo "==> auto links"
+# Built locally by `make data` (build_antonyms needs a download); small and derived.
+rsync -az backend/data/processed/auto_links.json "$HOST":Katalist/backend/data/processed/
+
 echo "==> frontend"
 (cd frontend && VITE_API_URL=/katalist npm run build)
 rsync -az --delete frontend/dist/ "$HOST":/srv/katalist-web/
