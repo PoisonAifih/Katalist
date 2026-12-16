@@ -175,3 +175,38 @@ Weights: ALPHA=0.7 BETA=0.3 GAMMA=0.3 LOW_CONF=0.5. Metrics = Top-1 / Top-5 / MR
 - top-1 correct (n=27): min 0.414, median 0.619
 - top-1 wrong (n=14): median 0.569, max 0.682
 - at LOW_CONF=0.5: 6/27 correct and 5/14 wrong top-1 are flagged low confidence
+
+## Top-1 errors (30 of 95, hybrid + expand)
+
+| split | query | rank in top-5 | got (top-3) | expected | fallback | low_conf |
+|---|---:|---:|---:|---:|---:|---:|
+| dev | dinding berjamur | 2 | pembersih, pemutih, sikat | karbol, kaporit, pemutih, labur | True | False |
+| dev | room is too hot | miss | pentas, sepen, tebeng | kipas, pendingin | False | True |
+| dev | wood fence looks faded | miss | bekerma, tara, nuga | cat, pelitur, pernis, vernis | False | True |
+| dev | baut karatan susah dibuka | 4 | ampelas, cat, konservasi | WD-40, pelumas, kunci, obeng | True | False |
+| dev | mur baut longgar | 3 | kunci pas, kunci inggris, baut | kunci, obeng, baut, mur | False | False |
+| dev | gagang pintu copot | 2 | gerendel, obeng, ceklekan | obeng, sekrup, baut, kunci | True | False |
+| dev | kayu pagar patah | 2 | lem kayu, lem, siar | lem, paku, sekrup, dempul | True | False |
+| dev | lantai kotor berdebu | miss | pembersih, sikat, pemutih | sapu, pel, sabun, detergen | True | False |
+| dev | noda minyak di dinding | 3 | pembersih, pemutih, sikat | sabun, detergen, sikat, karbol | True | False |
+| dev | kamar mandi berjamur di sudut | 3 | pembersih, cemce, pemutih | karbol, pemutih, kaporit, sikat | True | False |
+| dev | lampu mati diganti apa | 4 | sakelar, semprong, dim | bohlam, lampu | False | True |
+| dev | alat buat motong kayu | miss | penyatu, pembesar, pembalik | gergaji, pahat, parang | False | False |
+| dev | mau nempelin kayu pake apa | miss | papi, nyemplong, keracap | lem, paku, sekrup, lem tembak | False | False |
+| dev | butuh alat nutupin lubang kayu | 5 | jara, hawu, gurdi | dempul, plamir, lem | False | True |
+| test | dinding retak mau ditambal | 4 | lem, lem kayu, siar | dempul, plamir, semen, spesi | True | False |
+| test | lantai basah berjamur | 2 | pembersih, pemutih, sikat | karbol, pemutih, kaporit, sapu | True | False |
+| test | alat buat ngebor tembok | miss | kalkarium, benteng, rol | bor, pahat | False | True |
+| test | the wooden table looks dull | miss | artikel, meja, venir | pelitur, pernis, vernis, cat | False | True |
+| test2 | kabel putus | 2 | lem kayu, isolasi, siar | isolasi, selotip, lakban | True | False |
+| test3 | ubin licin | 3 | pengesat, pelicin, keset | keset | False | False |
+| test3 | ada kecoak | miss | kik, bekakas, penaut | insektisida | False | True |
+| test3 | rayap di kayu | 2 | terap, termitisida, kerinjing | termitisida | False | True |
+| test3 | kutu di kasur | 2 | pukulan, pasta, lilit kutu | pasta, insektisida | False | False |
+| test3 | banyak kecoa di dapur | miss | kebumbun, dedapur, dapur | insektisida | False | True |
+| test3 | meja berdebu | 3 | pengebut, cadar, kemoceng | kemoceng | False | True |
+| test3 | kehujanan di jalan | miss | peluncuran, apin, jalan | payung | False | True |
+| test3 | lantai basah | miss | basahan, cadai, adi | keset, pel | False | False |
+| test3 | pakaian pengap | miss | penambah, pemula, pakaian | pewangi, pengharum, kapur barus | False | True |
+| test3 | piring lengket | miss | pasta, benbephon, ajang | sabun, detergen, pembersih | False | True |
+| test3 | lantai becek | miss | matras, tatami, kerang-kerangan | keset, pel | False | True |

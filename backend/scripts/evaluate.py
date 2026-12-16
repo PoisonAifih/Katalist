@@ -285,6 +285,30 @@ def main() -> None:
     )
     parts.append("")
 
+    # error analysis: every query whose top-1 is not an expected answer
+    errors = []
+    for row in rows:
+        rank, payload = first_rank(row)
+        if rank == 1:
+            continue
+        top = ", ".join(r["word"] for r in payload["results"][:3])
+        errors.append((
+            row.get("split", "dev"),
+            row["query"],
+            "miss" if rank is None else rank,
+            top or "-",
+            ", ".join(row["answers"][:4]),
+            payload.get("fallback", False),
+            payload["low_confidence"],
+        ))
+    parts.append(
+        table(
+            f"Top-1 errors ({len(errors)} of {len(rows)}, hybrid + expand)",
+            ("split", "query", "rank in top-5", "got (top-3)", "expected", "fallback", "low_conf"),
+            errors,
+        )
+    )
+
     text = "\n".join(parts).rstrip() + "\n"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text, encoding="utf-8")
